@@ -6,6 +6,7 @@ export interface CategoryDropdownProps {
   onSelectCategory: (categoryName: string) => void;
   totalProductsCount?: number;
   className?: string;
+  compact?: boolean;
 }
 
 export interface CategoryTriggerProps {
@@ -15,6 +16,7 @@ export interface CategoryTriggerProps {
   activeDescription?: string | null;
   onToggle: () => void;
   onClear: () => void;
+  compact?: boolean;
 }
 
 export interface CategorySearchProps {

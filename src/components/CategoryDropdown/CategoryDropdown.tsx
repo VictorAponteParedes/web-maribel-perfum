@@ -9,6 +9,7 @@ export const CategoryDropdown: React.FC<CategoryDropdownProps> = ({
   onSelectCategory,
   totalProductsCount,
   className = '',
+  compact = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchFilter, setSearchFilter] = useState('');
@@ -53,6 +54,7 @@ export const CategoryDropdown: React.FC<CategoryDropdownProps> = ({
         activeDescription={activeCategoryObj?.description}
         onToggle={() => setIsOpen((prev) => !prev)}
         onClear={() => handleSelect('Todos')}
+        compact={compact}
       />
 
       {isOpen && (

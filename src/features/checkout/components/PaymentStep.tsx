@@ -34,7 +34,7 @@ export const PaymentStep: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-                Abonás vía transferencia directa desde cualquier entidad bancaria o billetera virtual de Paraguay (Itaú, Continental, Ueno, BNF, Atlas, etc.).
+                Abonás vía transferencia directa desde cualquier entidad bancaria o billetera virtual de Paraguay (Itaú, Continental, BNF, Atlas, etc.).
               </p>
             </div>
           </div>

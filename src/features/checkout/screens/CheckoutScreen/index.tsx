@@ -21,6 +21,9 @@ export const CheckoutScreen: React.FC = () => {
     subtotal,
     deliveryType,
     deliveryFee,
+    departments,
+    availableCities,
+    isLoadingLocations,
     selectedCity,
     confirmedOrder,
     submitError,
@@ -87,6 +90,9 @@ export const CheckoutScreen: React.FC = () => {
                     control={form.control}
                     watch={form.watch}
                     setValue={form.setValue}
+                    departments={departments}
+                    availableCities={availableCities}
+                    isLoadingLocations={isLoadingLocations}
                   />
 
                   <PaymentStep />

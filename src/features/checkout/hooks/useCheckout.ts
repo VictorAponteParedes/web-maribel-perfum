@@ -1,4 +1,4 @@
-import { useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import { useCartStore } from '@/features/cart/store/useCartStore';
@@ -6,9 +6,12 @@ import { useWebSettingsStore } from '@/features/web-settings';
 import { PARAGUAY_CITIES } from '../constants/cities.constants';
 import {
   CheckoutFormValues,
+  CityOption,
   ConfirmedOrderData,
+  DepartmentLocation,
 } from '../types/checkout.types';
 import { checkoutService } from '../services/checkout.service';
+import { locationsService } from '../services/locations.service';
 import { buildOrderPayload, buildWhatsAppUrl } from '../utils/checkout.utils';
 
 export const useCheckout = () => {
@@ -16,6 +19,8 @@ export const useCheckout = () => {
   const subtotal = useCartStore((state) => state.getTotalPrice());
   const clearCart = useCartStore((state) => state.clearCart);
 
+  const [departments, setDepartments] = useState<DepartmentLocation[]>([]);
+  const [isLoadingLocations, setIsLoadingLocations] = useState(true);
   const [confirmedOrder, setConfirmedOrder] =
     useState<ConfirmedOrderData | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -23,26 +28,79 @@ export const useCheckout = () => {
 
   const form = useForm<CheckoutFormValues>({
     defaultValues: {
-      fullName: 'Valeria Montserrat Benítez',
-      phone: '0981 445 892',
+      fullName: '',
+      phone: '',
       deliveryType: 'DELIVERY',
+      departmentId: '',
       cityId: 'asuncion',
-      address: 'Avda. Mariscal López 1250 esq. San Martín',
-      reference: 'Casa con portón negro y rejas doradas',
-      latitude: -25.2867,
-      longitude: -57.647,
+      address: '',
+      reference: '',
+      latitude: null,
+      longitude: null,
       paymentMethod: 'SIPAP_TRANSFER',
       giftNote: '',
     },
     mode: 'onTouched',
   });
 
-  const { watch, handleSubmit } = form;
+  const { watch, setValue, handleSubmit } = form;
   const deliveryType = watch('deliveryType');
+  const departmentId = watch('departmentId');
   const cityId = watch('cityId');
 
-  const selectedCity =
-    PARAGUAY_CITIES.find((c) => c.id === cityId) || PARAGUAY_CITIES[0];
+  useEffect(() => {
+    let isMounted = true;
+    setIsLoadingLocations(true);
+
+    locationsService
+      .fetchActiveDepartments()
+      .then((list) => {
+        if (!isMounted || list.length === 0) return;
+        setDepartments(list);
+        const defaultDept = list[0];
+        const defaultCity = defaultDept.cities[0];
+        setValue('departmentId', defaultDept.id);
+        if (defaultCity) {
+          setValue('cityId', defaultCity.id);
+        }
+      })
+      .catch(() => {
+        // Fallback silencioso a PARAGUAY_CITIES si el backend aún no cargó
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingLocations(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [setValue]);
+
+  const selectedDepartment = useMemo(() => {
+    if (departments.length === 0) return null;
+    return departments.find((d) => d.id === departmentId) || departments[0];
+  }, [departments, departmentId]);
+
+  const availableCities: CityOption[] = useMemo(() => {
+    if (selectedDepartment && selectedDepartment.cities.length > 0) {
+      return selectedDepartment.cities.map((c) => ({
+        id: c.id,
+        name: c.name,
+        deliveryFee: Number(c.effectiveDeliveryFee ?? 0),
+        departmentName: selectedDepartment.name,
+      }));
+    }
+    return PARAGUAY_CITIES;
+  }, [selectedDepartment]);
+
+  const selectedCity: CityOption = useMemo(() => {
+    return (
+      availableCities.find((c) => c.id === cityId) ||
+      availableCities[0] ||
+      PARAGUAY_CITIES[0]
+    );
+  }, [availableCities, cityId]);
+
   const deliveryFee = deliveryType === 'PICKUP' ? 0 : selectedCity.deliveryFee;
   const total = subtotal + deliveryFee;
 
@@ -132,6 +190,9 @@ export const useCheckout = () => {
     deliveryType,
     deliveryFee,
     total,
+    departments,
+    availableCities,
+    isLoadingLocations,
     selectedCity,
     confirmedOrder,
     submitError,

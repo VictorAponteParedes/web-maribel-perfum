@@ -2,17 +2,31 @@ import React, { useState } from 'react';
 import { Control, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { Bike, Store, Building2, MapPin, Compass, Navigation, CheckCircle2, Loader2 } from 'lucide-react';
 import { ControlledInput } from '@/components/ui/ControlledInput';
-import { CheckoutFormValues } from '../types/checkout.types';
-import { PARAGUAY_CITIES } from '../constants/cities.constants';
+import { SearchableSelect } from '@/components/ui/SearchableSelect';
+import {
+  CheckoutFormValues,
+  CityOption,
+  DepartmentLocation,
+} from '../types/checkout.types';
 import { formatCurrency } from '@/utils/formatCurrency';
 
 interface DeliveryStepProps {
   control: Control<CheckoutFormValues>;
   watch: UseFormWatch<CheckoutFormValues>;
   setValue: UseFormSetValue<CheckoutFormValues>;
+  departments: DepartmentLocation[];
+  availableCities: CityOption[];
+  isLoadingLocations?: boolean;
 }
 
-export const DeliveryStep: React.FC<DeliveryStepProps> = ({ control, watch, setValue }) => {
+export const DeliveryStep: React.FC<DeliveryStepProps> = ({
+  control,
+  watch,
+  setValue,
+  departments,
+  availableCities,
+  isLoadingLocations = false,
+}) => {
   const deliveryType = watch('deliveryType');
   const latitude = watch('latitude');
   const longitude = watch('longitude');
@@ -77,7 +91,7 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({ control, watch, setV
               Delivery
             </div>
             <div className="text-[10px] sm:text-[11px] text-stone-500 mt-0.5 leading-tight">
-              Asunción & Alrededores
+              Envíos a todo el país
             </div>
           </div>
         </button>
@@ -109,28 +123,56 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({ control, watch, setV
       {/* Delivery Fields Container */}
       {deliveryType === 'DELIVERY' ? (
         <div className="space-y-4 pt-1">
-          {/* Ciudad de Destino */}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="cityId" className="text-xs sm:text-sm font-semibold text-stone-700">
-              Ciudad de Destino
-            </label>
-            <div className="relative">
-              <Building2 className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <select
+          {/* Departamento y Ciudad de Destino */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {departments.length > 0 && (
+              <SearchableSelect
+                id="departmentId"
+                label="Departamento"
+                value={watch('departmentId')}
+                disabled={isLoadingLocations}
+                placeholder="Selecciona un departamento"
+                searchPlaceholder="Buscar departamento..."
+                leftIcon={<MapPin className="w-4 h-4 text-[#9b7036]" />}
+                options={departments.map((dept) => ({
+                  value: dept.id,
+                  label: dept.name,
+                }))}
+                onChange={(nextDeptId) => {
+                  setValue('departmentId', nextDeptId, {
+                    shouldValidate: true,
+                  });
+                  const nextDept = departments.find((d) => d.id === nextDeptId);
+                  if (nextDept && nextDept.cities.length > 0) {
+                    setValue('cityId', nextDept.cities[0].id, {
+                      shouldValidate: true,
+                    });
+                  }
+                }}
+              />
+            )}
+
+            <div className={departments.length === 0 ? 'sm:col-span-2' : ''}>
+              <SearchableSelect
                 id="cityId"
+                label="Ciudad de Destino"
                 value={watch('cityId')}
-                onChange={(e) => setValue('cityId', e.target.value, { shouldValidate: true })}
-                className="w-full bg-[#fdfbf9] border border-stone-200/90 rounded-xl pl-10 pr-9 py-3 text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-[#5a061a] focus:ring-2 focus:ring-[#5a061a]/10 transition-all appearance-none cursor-pointer"
-              >
-                {PARAGUAY_CITIES.map((city) => (
-                  <option key={city.id} value={city.id}>
-                    {city.name} ({formatCurrency(city.deliveryFee)})
-                  </option>
-                ))}
-              </select>
-              <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-stone-400 text-xs">
-                ▼
-              </div>
+                disabled={isLoadingLocations}
+                placeholder="Selecciona tu ciudad"
+                searchPlaceholder="Buscar ciudad..."
+                leftIcon={<Building2 className="w-4 h-4 text-[#9b7036]" />}
+                options={availableCities.map((city) => ({
+                  value: city.id,
+                  label: city.name,
+                  badge:
+                    city.deliveryFee === 0
+                      ? 'Gratis'
+                      : formatCurrency(city.deliveryFee),
+                }))}
+                onChange={(nextCityId) =>
+                  setValue('cityId', nextCityId, { shouldValidate: true })
+                }
+              />
             </div>
           </div>
 

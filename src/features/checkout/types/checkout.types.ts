@@ -11,12 +11,33 @@ export interface CityOption {
   id: string;
   name: string;
   deliveryFee: number;
+  departmentName?: string;
+}
+
+export interface CityLocation {
+  id: string;
+  departmentId: string;
+  name: string;
+  deliveryFee: number | null;
+  effectiveDeliveryFee: number;
+  isActive: boolean;
+}
+
+export interface DepartmentLocation {
+  id: string;
+  code: string;
+  name: string;
+  defaultDeliveryFee: number;
+  isActive: boolean;
+  displayOrder: number;
+  cities: CityLocation[];
 }
 
 export interface CheckoutFormValues {
   fullName: string;
   phone: string;
   deliveryType: DeliveryType;
+  departmentId: string;
   cityId: string;
   address: string;
   reference: string;

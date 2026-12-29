@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import { CartItem } from '../types/cart.types';
 
 interface CartState {
@@ -16,8 +17,10 @@ interface CartState {
   getTotalItemsCount: () => number;
 }
 
-export const useCartStore = create<CartState>((set, get) => ({
-  items: [],
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
+      items: [],
   isDrawerOpen: false,
   stockWarning: null,
 
@@ -113,7 +116,13 @@ export const useCartStore = create<CartState>((set, get) => ({
     return get().items.reduce((total, item) => total + item.price * item.quantity, 0);
   },
 
-  getTotalItemsCount: () => {
-    return get().items.reduce((count, item) => count + item.quantity, 0);
-  },
-}));
+      getTotalItemsCount: () => {
+        return get().items.reduce((count, item) => count + item.quantity, 0);
+      },
+    }),
+    {
+      name: 'maribel-perfum-cart',
+      partialize: (state) => ({ items: state.items }),
+    }
+  )
+);

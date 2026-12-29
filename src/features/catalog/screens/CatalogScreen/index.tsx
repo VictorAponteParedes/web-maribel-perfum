@@ -2,7 +2,6 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { CategoryDropdown } from '@/components';
 import { Pagination } from '@/components/ui/Pagination';
 import { WebRoutes } from '@/navigation/routes';
 import { useCatalog } from '../../hooks';
@@ -21,8 +20,6 @@ export const CatalogScreen: React.FC = () => {
     totalItems,
     isLoading,
     error,
-    searchQuery,
-    setSearchQuery,
     activeCategory,
     handleSelectCategory,
     sortBy,
@@ -31,15 +28,14 @@ export const CatalogScreen: React.FC = () => {
     setCurrentPage,
     pageSize,
     setPageSize,
-    dbCategories,
     refetch,
   } = useCatalog();
 
   return (
     <div className="min-h-screen bg-stone-50/50 flex flex-col pb-20 md:pb-0">
       <Header
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        activeCategory={activeCategory}
+        totalProductsCount={filteredProducts.length}
         onScrollToCombos={() => navigate(WebRoutes.COMBOS)}
         onSelectCategory={handleSelectCategory}
       />
@@ -50,16 +46,6 @@ export const CatalogScreen: React.FC = () => {
           onSortChange={setSortBy}
           onBackToHome={() => navigate(WebRoutes.HOME)}
         />
-
-        {/* Category Dropdown Selector */}
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <CategoryDropdown
-            categories={dbCategories}
-            activeCategory={activeCategory}
-            onSelectCategory={handleSelectCategory}
-            totalProductsCount={filteredProducts.length}
-          />
-        </div>
 
         {/* Body content based on state */}
         {isLoading ? (

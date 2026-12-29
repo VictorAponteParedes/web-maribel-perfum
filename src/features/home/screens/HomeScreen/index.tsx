@@ -6,7 +6,6 @@ import { HeroCampaignBanner } from '@/features/home/components/HeroCampaignBanne
 import { CombosSection } from '@/features/home/components/CombosSection';
 import { ProductCard } from '@/features/home/components/ProductCard';
 import { CatalogSkeleton } from '@/features/catalog';
-import { CategoryDropdown } from '@/components';
 import { useHomeData } from '@/features/home/hooks/useHomeData';
 import { Sparkles, SlidersHorizontal, ArrowRight } from 'lucide-react';
 import { WebRoutes } from '@/navigation/routes';
@@ -22,11 +21,7 @@ export const HomeScreen: React.FC = () => {
     isLoadingCombos,
     products,
     isLoadingProducts,
-    searchQuery,
-    setSearchQuery,
     activeCategory,
-    setActiveCategory,
-    dbCategories,
   } = useHomeData();
 
   const handleScrollToCombos = () => {
@@ -34,15 +29,19 @@ export const HomeScreen: React.FC = () => {
   };
 
   const handleSelectCategory = (cat: string) => {
-    navigate(`${WebRoutes.CATALOG}?categoria=${cat}`);
+    if (cat === 'Todos') {
+      navigate(WebRoutes.CATALOG);
+    } else {
+      navigate(`${WebRoutes.CATALOG}?categoria=${encodeURIComponent(cat)}`);
+    }
   };
 
   return (
     <div className="min-h-screen bg-stone-50/50 flex flex-col pb-20 md:pb-0">
       {/* Full Width Sticky Header */}
       <Header
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        activeCategory={activeCategory}
+        totalProductsCount={products.length}
         onScrollToCombos={() => navigate(WebRoutes.COMBOS)}
         onSelectCategory={handleSelectCategory}
       />
@@ -97,16 +96,6 @@ export const HomeScreen: React.FC = () => {
                 <span>{products.length} fragancias destacadas</span>
               </div>
             </div>
-          </div>
-
-          {/* Selector Desplegable de Categorías */}
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <CategoryDropdown
-              categories={dbCategories}
-              activeCategory={activeCategory}
-              onSelectCategory={setActiveCategory}
-              totalProductsCount={products.length}
-            />
           </div>
 
           {/* Products Grid */}

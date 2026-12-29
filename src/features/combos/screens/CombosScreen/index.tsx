@@ -19,8 +19,6 @@ export const CombosScreen: React.FC = () => {
     filteredCombos,
     isLoading,
     error,
-    searchQuery,
-    setSearchQuery,
     selectedTag,
     setSelectedTag,
     tags,
@@ -30,12 +28,7 @@ export const CombosScreen: React.FC = () => {
   return (
     <div className="min-h-screen bg-stone-50/50 flex flex-col pb-20 md:pb-0">
       <Header
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
         onScrollToCombos={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        onSelectCategory={(cat) =>
-          navigate(`${WebRoutes.CATALOG}?categoria=${cat}`)
-        }
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">

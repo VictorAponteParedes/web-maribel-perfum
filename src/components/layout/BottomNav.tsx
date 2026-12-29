@@ -1,6 +1,6 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Store, Gift, ShoppingBag, MessageCircleHeart } from 'lucide-react';
+import { Store, Gift, ShoppingCart, MessageCircleHeart } from 'lucide-react';
 import { useCartStore } from '@/features/cart/store/useCartStore';
 import { WebRoutes } from '@/navigation/routes';
 
@@ -16,7 +16,7 @@ export const BottomNav: React.FC = () => {
   const isCatalogoActive = pathname === WebRoutes.HOME || pathname === WebRoutes.CATALOG;
   const isRegalosActive = pathname === WebRoutes.COMBOS;
 
-  const handleTabClick = (tab: 'catalogo' | 'regalos' | 'bolsa' | 'asesoria') => {
+  const handleTabClick = (tab: 'catalogo' | 'regalos' | 'carrito' | 'asesoria') => {
     if (tab === 'catalogo') {
       if (pathname === WebRoutes.HOME) {
         navigate(WebRoutes.CATALOG);
@@ -33,7 +33,7 @@ export const BottomNav: React.FC = () => {
       return;
     }
 
-    if (tab === 'bolsa') {
+    if (tab === 'carrito') {
       openDrawer();
       return;
     }
@@ -78,21 +78,21 @@ export const BottomNav: React.FC = () => {
           <span className="text-[10px] tracking-tight">Regalos</span>
         </button>
 
-        {/* Mi Bolsa Tab */}
+        {/* Mi Carrito Tab */}
         <button
           type="button"
-          onClick={() => handleTabClick('bolsa')}
+          onClick={() => handleTabClick('carrito')}
           className="relative flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-stone-500 hover:text-[#5a061a] font-medium transition-all cursor-pointer"
         >
           <div className="relative">
-            <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
+            <ShoppingCart className="w-5 h-5 stroke-[1.8]" />
             {itemsCount > 0 && (
               <span className="absolute -top-1 -right-2 bg-[#5a061a] text-white text-[9.5px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                 {itemsCount}
               </span>
             )}
           </div>
-          <span className="text-[10px] tracking-tight">Mi Bolsa</span>
+          <span className="text-[10px] tracking-tight">Mi Carrito</span>
         </button>
 
         {/* Asesoría WhatsApp Tab */}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingCart, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { WebRoutes } from '@/navigation/routes';
@@ -61,11 +61,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
               <div className="bg-white px-5 py-4 border-b border-stone-200 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full bg-rose-50 text-[#5a061a] flex items-center justify-center">
-                    <ShoppingBag className="w-4 h-4 stroke-[2]" />
+                    <ShoppingCart className="w-4 h-4 stroke-[2]" />
                   </div>
                   <div>
                     <h3 className="font-serif text-lg font-bold text-stone-900 leading-tight">
-                      Tu Bolsa de Compras
+                      Mi Carrito
                     </h3>
                     <span className="text-[11px] text-stone-500">
                       {items.length} {items.length === 1 ? 'producto seleccionado' : 'productos seleccionados'}
@@ -110,8 +110,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
                 )}
                 {items.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center p-6 text-stone-400">
-                    <ShoppingBag className="w-12 h-12 stroke-[1.2] text-stone-300 mb-3" />
-                    <p className="font-serif text-lg text-stone-700 font-semibold">Tu bolsa está vacía</p>
+                    <ShoppingCart className="w-12 h-12 stroke-[1.2] text-stone-300 mb-3" />
+                    <p className="font-serif text-lg text-stone-700 font-semibold">Tu carrito está vacío</p>
                     <p className="text-xs text-stone-400 mt-1 max-w-xs">
                       Explora nuestros combos exclusivos y fragancias importadas para agregar a tu pedido.
                     </p>

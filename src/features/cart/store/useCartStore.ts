@@ -40,7 +40,7 @@ export const useCartStore = create<CartState>((set, get) => ({
       const allowedQty = Math.max(0, maxStock - currentQty);
       if (allowedQty <= 0) {
         set({
-          stockWarning: `Solo contamos con ${maxStock} unidades disponibles de "${newItem.title}" y ya las tienes en tu bolsa.`,
+          stockWarning: `Solo contamos con ${maxStock} unidades disponibles de "${newItem.title}" y ya las tienes en tu carrito.`,
         });
         return false;
       }

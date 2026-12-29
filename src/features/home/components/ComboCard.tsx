@@ -116,7 +116,7 @@ export const ComboCard: React.FC<ComboCardProps> = ({ combo }) => {
                 ? 'bg-emerald-600 text-white shadow-emerald-600/20'
                 : 'bg-[#5a061a] hover:bg-[#720c24] text-white shadow-[#5a061a]/25'
             }`}
-            aria-label={`Agregar combo ${combo.title} a la bolsa`}
+            aria-label={`Agregar combo ${combo.title} al carrito`}
           >
             {justAdded ? (
               <>

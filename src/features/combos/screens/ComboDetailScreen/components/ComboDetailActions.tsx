@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, Check, MessageCircle } from 'lucide-react';
+import { ShoppingCart, Check, MessageCircle } from 'lucide-react';
 
 interface ComboDetailActionsProps {
   quantity: number;
@@ -58,8 +58,8 @@ export const ComboDetailActions: React.FC<ComboDetailActionsProps> = ({
             </>
           ) : (
             <>
-              <ShoppingBag className="w-5 h-5" />
-              <span>Agregar Set a la Bolsa</span>
+              <ShoppingCart className="w-5 h-5" />
+              <span>Agregar Set al Carrito</span>
             </>
           )}
         </button>

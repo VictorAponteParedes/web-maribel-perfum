@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, Check, MessageCircle } from 'lucide-react';
+import { ShoppingCart, Check, MessageCircle } from 'lucide-react';
 
 interface ProductDetailActionsProps {
   quantity: number;
@@ -52,7 +52,7 @@ export const ProductDetailActions: React.FC<ProductDetailActionsProps> = ({
           </button>
         </div>
 
-        {/* Botón Agregar a la Bolsa */}
+        {/* Botón Agregar al Carrito */}
         <button
           type="button"
           onClick={onAddToCart}
@@ -68,16 +68,16 @@ export const ProductDetailActions: React.FC<ProductDetailActionsProps> = ({
           {isOutOfStock ? (
             <span>Producto Agotado</span>
           ) : isMaxInCart ? (
-            <span>Máximo en tu bolsa ({totalStock} uds)</span>
+            <span>Máximo en tu carrito ({totalStock} uds)</span>
           ) : isAdded ? (
             <>
               <Check className="w-5 h-5" />
-              <span>¡Agregado a tu Bolsa!</span>
+              <span>¡Agregado a tu Carrito!</span>
             </>
           ) : (
             <>
-              <ShoppingBag className="w-5 h-5" />
-              <span>Agregar a la Bolsa</span>
+              <ShoppingCart className="w-5 h-5" />
+              <span>Agregar al Carrito</span>
             </>
           )}
         </button>
@@ -86,7 +86,7 @@ export const ProductDetailActions: React.FC<ProductDetailActionsProps> = ({
       {(reachedMax || isMaxInCart) && totalStock > 0 && (
         <p className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
           Solo contamos con <strong>{totalStock} unidades</strong> en stock de esta fragancia
-          {cartQty > 0 ? ` (ya tienes ${cartQty} en tu bolsa)` : ''}.
+          {cartQty > 0 ? ` (ya tienes ${cartQty} en tu carrito)` : ''}.
         </p>
       )}
 

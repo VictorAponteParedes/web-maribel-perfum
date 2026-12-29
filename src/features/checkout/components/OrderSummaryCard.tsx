@@ -1,5 +1,5 @@
 import React from 'react';
-import { Gift, ShieldCheck, ShoppingBag, ArrowRight, Loader2 } from 'lucide-react';
+import { Gift, ShieldCheck, ShoppingCart, ArrowRight, Loader2 } from 'lucide-react';
 import { CartItem } from '@/features/cart/types/cart.types';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { DeliveryType } from '../types/checkout.types';
@@ -114,7 +114,7 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
           </>
         ) : (
           <>
-            <ShoppingBag className="w-5 h-5 stroke-[2]" />
+            <ShoppingCart className="w-5 h-5 stroke-[2]" />
             <span>Confirmar y Enviar Pedido ({formatCurrency(total)})</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5]" />
           </>

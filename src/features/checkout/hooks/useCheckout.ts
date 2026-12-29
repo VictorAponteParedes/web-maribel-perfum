@@ -48,7 +48,7 @@ export const useCheckout = () => {
 
   const onSubmit = async (data: CheckoutFormValues) => {
     if (items.length === 0) {
-      setSubmitError('Tu bolsa de compras está vacía.');
+      setSubmitError('Tu carrito de compras está vacío.');
       return;
     }
 

@@ -125,7 +125,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
         {(limitReached || isMaxInCart) && !isOutOfStock && (
           <p className="text-[10.5px] font-semibold text-amber-700 mt-1">
-            Máximo disponible en tu bolsa ({product.stock} uds)
+            Máximo disponible en tu carrito ({product.stock} uds)
           </p>
         )}
 

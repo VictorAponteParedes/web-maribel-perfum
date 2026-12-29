@@ -1,14 +1,16 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ShoppingCart, Sparkles, MessageCircle, Gift } from 'lucide-react';
+import { ShoppingCart, Sparkles, MessageCircle } from 'lucide-react';
 import { useCartStore } from '@/features/cart/store/useCartStore';
 import { useWebSettingsStore } from '@/features/web-settings';
 import { useCategoriesStore } from '@/features/categories/store/useCategoriesStore';
 import { useCatalogStore } from '@/features/catalog/store/useCatalogStore';
+import { useSectionsStore } from '@/features/sections';
 import { CategoryDropdown } from '@/components/CategoryDropdown';
+import { MobileSectionsStrip } from './MobileSectionsStrip';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { logoAdmin } from '@/assets';
-import { WebRoutes } from '@/navigation/routes';
+import { WebRoutes, getSectionRoute } from '@/navigation/routes';
 
 interface HeaderProps {
   activeCategory?: string;
@@ -39,10 +41,16 @@ export const Header: React.FC<HeaderProps> = ({
   const fetchCategories = useCategoriesStore((state) => state.fetchCategories);
   const catalogProductsCount = useCatalogStore((state) => state.products.length);
 
+  const sections = useSectionsStore((state) => state.sections);
+  const fetchSections = useSectionsStore((state) => state.fetchSections);
+
   useEffect(() => {
     fetchWebSettings();
     fetchCategories();
-  }, [fetchWebSettings, fetchCategories]);
+    fetchSections();
+  }, [fetchWebSettings, fetchCategories, fetchSections]);
+
+  const headerSections = sections.filter((s) => s.isActive && s.showInHeader);
 
   const resolvedActiveCategory =
     activeCategory ?? searchParams.get('categoria') ?? 'Todos';
@@ -91,24 +99,29 @@ export const Header: React.FC<HeaderProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleSectionNav = (slug: string) => {
+    navigate(getSectionRoute(slug));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
       {/* Top Luxury Announcement Bar */}
       {settings.announcementActive && (
         <div className="bg-gradient-to-r from-[#5a061a] via-[#750c25] to-[#5a061a] text-white text-[11px] sm:text-xs py-2 px-4 text-center font-medium tracking-wide flex items-center justify-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
           <span>{settings.announcementText}</span>
         </div>
       )}
 
-      {/* Main Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
-        {/* Brand Logo with Official Image Icon */}
+      {/* Row 1: Brand + Desktop Category Filter + WhatsApp + Cart */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+        {/* Brand Logo */}
         <div
-          className="flex items-center gap-3 cursor-pointer group"
+          className="flex items-center gap-3 cursor-pointer group shrink-0"
           onClick={handleLogoClick}
         >
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-md shadow-[#5a061a]/25 flex-shrink-0 border border-stone-200/80 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-md shadow-[#5a061a]/25 shrink-0 border border-stone-200/80 group-hover:scale-105 transition-transform">
             <img
               src={settings.logoUrl || logoAdmin}
               alt={settings.tradeName || 'Maribel Perfum'}
@@ -116,17 +129,17 @@ export const Header: React.FC<HeaderProps> = ({
             />
           </div>
           <div className="flex flex-col">
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#5a061a] leading-none">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#5a061a] leading-none whitespace-nowrap">
               {settings.tradeName || 'Maribel Perfum'}
             </h1>
-            <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.25em] text-[#9b7036] uppercase mt-1">
+            <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.25em] text-[#9b7036] uppercase mt-1 whitespace-nowrap">
               Alta Perfumería & Regalos
             </span>
           </div>
         </div>
 
-        {/* Desktop Category Filter & Quick Nav Links */}
-        <div className="hidden lg:flex items-center gap-5">
+        {/* Desktop Category Filter */}
+        <div className="hidden md:flex items-center justify-center flex-1 min-w-0">
           <CategoryDropdown
             categories={categories}
             activeCategory={resolvedActiveCategory}
@@ -134,41 +147,17 @@ export const Header: React.FC<HeaderProps> = ({
             totalProductsCount={resolvedProductsCount}
             compact
           />
-
-          <nav className="flex items-center gap-5 text-xs font-semibold text-stone-600">
-            <button
-              type="button"
-              onClick={handleCombosNav}
-              className={`flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                isCombosActive ? 'text-[#5a061a] font-bold' : 'hover:text-[#5a061a]'
-              }`}
-            >
-              <Gift className="w-4 h-4 text-[#9b7036]" />
-              <span>Sets & Combos</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleProductsNav}
-              className={`flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                isCatalogActive ? 'text-[#5a061a] font-bold' : 'hover:text-[#5a061a]'
-              }`}
-            >
-              <Sparkles className="w-4 h-4 text-[#9b7036]" />
-              <span>Productos Individuales</span>
-            </button>
-          </nav>
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           {/* Asesoría VIP WhatsApp Button */}
           <button
             type="button"
             onClick={handleWhatsappAdvisor}
-            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#25D366]/40 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-100/70 text-xs font-semibold transition-all cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#25D366]/40 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-100/70 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
           >
-            <MessageCircle className="w-4 h-4 text-[#25D366] fill-[#25D366]" />
+            <MessageCircle className="w-4 h-4 text-[#25D366] fill-[#25D366] shrink-0" />
             <span>Asesoría WhatsApp</span>
           </button>
 
@@ -176,7 +165,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={openDrawer}
-            className="flex items-center gap-2.5 bg-[#5a061a] hover:bg-[#720c24] active:scale-95 text-white px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full shadow-md shadow-[#5a061a]/20 transition-all cursor-pointer"
+            className="flex items-center gap-2.5 bg-[#5a061a] hover:bg-[#720c24] active:scale-95 text-white px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full shadow-md shadow-[#5a061a]/20 transition-all cursor-pointer whitespace-nowrap"
             aria-label="Ver carrito de compras"
           >
             <div className="relative">
@@ -194,24 +183,35 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </div>
           </button>
-
-          {/* Mobile Avatar Emblem Button */}
-          <div className="sm:hidden w-8 h-8 rounded-full overflow-hidden shadow-sm border border-stone-200">
-            <img src={logoAdmin} alt="Maribel Icono" className="w-full h-full object-cover" />
-          </div>
         </div>
       </div>
 
-      {/* Mobile / Tablet Category Filter Bar */}
-      <div className="lg:hidden px-4 pb-3 flex items-center gap-2">
-        <CategoryDropdown
-          categories={categories}
-          activeCategory={resolvedActiveCategory}
-          onSelectCategory={handleCategoryNav}
-          totalProductsCount={resolvedProductsCount}
-          compact
-          className="flex-1"
-        />
+      {/* Row 2: Mobile Category Dropdown + Full-Width Sections Strip (Desktop & Mobile) */}
+      <div className="border-t border-stone-100/90 bg-white/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 space-y-2">
+          {/* Mobile-only Category Filter */}
+          <div className="md:hidden">
+            <CategoryDropdown
+              categories={categories}
+              activeCategory={resolvedActiveCategory}
+              onSelectCategory={handleCategoryNav}
+              totalProductsCount={resolvedProductsCount}
+              compact
+              className="w-full"
+            />
+          </div>
+
+          {/* Unified Sections Navigation Strip (Combos + Individuales + Dynamic Sections) */}
+          <MobileSectionsStrip
+            sections={headerSections}
+            currentPath={location.pathname}
+            isCombosActive={isCombosActive}
+            isCatalogActive={isCatalogActive}
+            onCombosClick={handleCombosNav}
+            onProductsClick={handleProductsNav}
+            onSectionClick={handleSectionNav}
+          />
+        </div>
       </div>
     </header>
   );

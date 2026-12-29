@@ -6,9 +6,10 @@ import { HeroCampaignBanner } from '@/features/home/components/HeroCampaignBanne
 import { CombosSection } from '@/features/home/components/CombosSection';
 import { ProductCard } from '@/features/home/components/ProductCard';
 import { CatalogSkeleton } from '@/features/catalog';
+import { DynamicSectionBlock, useSectionsStore } from '@/features/sections';
 import { useHomeData } from '@/features/home/hooks/useHomeData';
 import { Sparkles, SlidersHorizontal, ArrowRight } from 'lucide-react';
-import { WebRoutes } from '@/navigation/routes';
+import { WebRoutes, getSectionRoute } from '@/navigation/routes';
 
 export const HomeScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -24,39 +25,23 @@ export const HomeScreen: React.FC = () => {
     activeCategory,
   } = useHomeData();
 
-  const handleScrollToCombos = () => {
-    combosRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const sections = useSectionsStore((state) => state.sections);
+  const homeSections = sections.filter(
+    (s) => s.isActive && s.showInHome && s.products.length > 0
+  );
 
-  const handleSelectCategory = (cat: string) => {
-    if (cat === 'Todos') {
-      navigate(WebRoutes.CATALOG);
-    } else {
-      navigate(`${WebRoutes.CATALOG}?categoria=${encodeURIComponent(cat)}`);
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-stone-50/50 flex flex-col pb-20 md:pb-0">
-      {/* Full Width Sticky Header */}
-      <Header
-        activeCategory={activeCategory}
-        totalProductsCount={products.length}
-        onScrollToCombos={() => navigate(WebRoutes.COMBOS)}
-        onSelectCategory={handleSelectCategory}
-      />
-
-      {/* Main Content Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-        {/* Hero Campaign Banner (with Carousel and 4 dots) */}
-        <HeroCampaignBanner
-          campaign={campaign}
-          campaigns={campaigns}
-          onExploreClick={handleScrollToCombos}
-          onNavigateToCombos={() => navigate(WebRoutes.COMBOS)}
-        />
-
-        {/* Combos & Gift Sets Section */}
+  // Orden unificado en portada: Combos = 1, Individuales = 2, secciones dinámicas según su displayOrder
+  const orderedHomeBlocks: Array<{
+    key: string;
+    order: number;
+    priority: number;
+    node: React.ReactNode;
+  }> = [
+    {
+      key: 'builtin-combos',
+      order: 1,
+      priority: 0,
+      node: (
         <div ref={combosRef}>
           <CombosSection
             combos={combos}
@@ -64,8 +49,13 @@ export const HomeScreen: React.FC = () => {
             onViewAllCombos={() => navigate(WebRoutes.COMBOS)}
           />
         </div>
-
-        {/* Individual Fragrance Discovery Section */}
+      ),
+    },
+    {
+      key: 'builtin-individual',
+      order: 2,
+      priority: 0,
+      node: (
         <section className="mt-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-3 border-b border-stone-200/80 gap-3">
             <div>
@@ -116,6 +106,60 @@ export const HomeScreen: React.FC = () => {
             </div>
           )}
         </section>
+      ),
+    },
+    ...homeSections.map((section) => ({
+      key: `section-${section.id}`,
+      order: section.displayOrder,
+      priority: 1,
+      node: (
+        <DynamicSectionBlock
+          section={section}
+          onViewAll={(slug) => {
+            navigate(getSectionRoute(slug));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      ),
+    })),
+  ].sort((a, b) => a.order - b.order || a.priority - b.priority);
+
+  const handleScrollToCombos = () => {
+    combosRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleSelectCategory = (cat: string) => {
+    if (cat === 'Todos') {
+      navigate(WebRoutes.CATALOG);
+    } else {
+      navigate(`${WebRoutes.CATALOG}?categoria=${encodeURIComponent(cat)}`);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-stone-50/50 flex flex-col pb-20 md:pb-0">
+      {/* Full Width Sticky Header */}
+      <Header
+        activeCategory={activeCategory}
+        totalProductsCount={products.length}
+        onScrollToCombos={() => navigate(WebRoutes.COMBOS)}
+        onSelectCategory={handleSelectCategory}
+      />
+
+      {/* Main Content Container */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        {/* Hero Campaign Banner (with Carousel and 4 dots) */}
+        <HeroCampaignBanner
+          campaign={campaign}
+          campaigns={campaigns}
+          onExploreClick={handleScrollToCombos}
+          onNavigateToCombos={() => navigate(WebRoutes.COMBOS)}
+        />
+
+        {/* Secciones de la Portada ordenadas (Combos, Individuales y Secciones Dinámicas) */}
+        {orderedHomeBlocks.map((block) => (
+          <React.Fragment key={block.key}>{block.node}</React.Fragment>
+        ))}
       </main>
 
       {/* Footer */}

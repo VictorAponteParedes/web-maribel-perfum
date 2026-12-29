@@ -6,12 +6,14 @@ import type { RouteConfig } from './types';
 import { HOME_ROUTES } from '@/features/home/routes';
 import { COMBOS_ROUTES } from '@/features/combos/routes';
 import { CATALOG_ROUTES } from '@/features/catalog/routes';
+import { SECTIONS_ROUTES } from '@/features/sections/routes';
 import { CHECKOUT_ROUTES } from '@/features/checkout/routes';
 
 export const ALL_APP_ROUTES: RouteConfig[] = [
   ...HOME_ROUTES,
   ...COMBOS_ROUTES,
   ...CATALOG_ROUTES,
+  ...SECTIONS_ROUTES,
   ...CHECKOUT_ROUTES,
 ];
 

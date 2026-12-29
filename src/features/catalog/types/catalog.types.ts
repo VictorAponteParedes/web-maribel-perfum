@@ -4,14 +4,17 @@ export interface BackendProduct {
   brand?: string;
   name: string;
   size?: string;
-  category?: string;
+  descriptionTitle?: string | null;
+  description?: string | null;
+  category?: string | { name?: string } | null;
   categoryId?: string | null;
   categorySlug?: string | null;
   totalIn?: number;
   totalSold?: number;
-  stock?: number;
+  stock?: number | { currentStock?: number } | null;
   costPrice?: number;
   price?: number;
+  sellingPrice?: number | null;
   profit?: number;
   isWebVisible?: boolean;
   webBadge?: string | null;
@@ -20,6 +23,7 @@ export interface BackendProduct {
   isActive?: boolean;
   imageId?: string | null;
   imageUrl?: string | null;
+  images?: string[];
   image?: { id: string; url: string } | null;
 }
 

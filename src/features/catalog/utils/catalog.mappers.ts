@@ -11,8 +11,12 @@ export const parseVolumeMl = (size?: string): number => {
 };
 
 export const mapBackendProductToProduct = (raw: BackendProduct): Product => {
-  const stock = Number(raw.stock ?? 0);
-  const sellingPrice = Number(raw.price || 0);
+  const rawStock =
+    typeof raw.stock === 'object' && raw.stock !== null
+      ? raw.stock.currentStock
+      : raw.stock;
+  const stock = Number(rawStock ?? 0);
+  const sellingPrice = Number(raw.price ?? raw.sellingPrice ?? 0);
   const webPrice = raw.webPrice !== null && raw.webPrice !== undefined ? Number(raw.webPrice) : null;
 
   // Si tiene precio web configurado, ese es el precio de venta en tienda web
@@ -21,7 +25,11 @@ export const mapBackendProductToProduct = (raw: BackendProduct): Product => {
   const originalPrice =
     webPrice && sellingPrice > webPrice ? sellingPrice : undefined;
 
-  let badge: string | undefined = raw.webBadge || undefined;
+  const cleanWebBadge =
+    raw.webBadge && raw.webBadge.trim().toLowerCase() !== 'ninguno'
+      ? raw.webBadge.trim()
+      : undefined;
+  let badge: string | undefined = cleanWebBadge;
   if (!badge && stock > 0 && stock <= 3) {
     badge = 'Últimas unidades';
   }
@@ -36,7 +44,8 @@ export const mapBackendProductToProduct = (raw: BackendProduct): Product => {
     resolvedRawImages[0] || raw.imageUrl || raw.image?.url || DEFAULT_PRODUCT_IMAGE;
   const images = resolvedRawImages.length > 0 ? resolvedRawImages : [imageUrl];
 
-  const description = (raw as { description?: string }).description || undefined;
+  const descriptionTitle = raw.descriptionTitle?.trim() || undefined;
+  const description = raw.description?.trim() || undefined;
 
   // Extraer nombre de marca de forma segura (objeto o string)
   let brandName = 'Maribel Perfum';
@@ -65,8 +74,9 @@ export const mapBackendProductToProduct = (raw: BackendProduct): Product => {
     originalPrice,
     imageUrl,
     images,
+    descriptionTitle,
     description,
-    stock,
+    stock: Number.isNaN(stock) ? 0 : stock,
     badge,
   };
 };

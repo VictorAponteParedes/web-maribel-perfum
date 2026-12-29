@@ -154,7 +154,10 @@ export const ProductDetailScreen: React.FC = () => {
               whatsappUrl={whatsappUrl}
             />
 
-            <ProductDetailOlfactory description={product.description} />
+            <ProductDetailOlfactory
+              title={product.descriptionTitle}
+              description={product.description}
+            />
 
             <ProductDetailTrustBadges />
           </div>

@@ -8,6 +8,24 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     fetchWebSettings();
+
+    const handleRefreshSettings = () => {
+      if (document.visibilityState === 'visible') {
+        fetchWebSettings(true);
+      }
+    };
+
+    const handleWindowFocus = () => {
+      fetchWebSettings(true);
+    };
+
+    document.addEventListener('visibilitychange', handleRefreshSettings);
+    window.addEventListener('focus', handleWindowFocus);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleRefreshSettings);
+      window.removeEventListener('focus', handleWindowFocus);
+    };
   }, [fetchWebSettings]);
 
   return (

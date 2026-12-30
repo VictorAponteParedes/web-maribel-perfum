@@ -96,14 +96,12 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
       </div>
 
       {/* Gift Courtesy Box */}
-      <div className="p-3.5 rounded-2xl bg-[#fef7ee] border border-[#fae2c5] flex items-center gap-3 text-xs text-[#9a3412]">
-        <Gift className="w-5 h-5 flex-shrink-0 text-[#9b7036]" />
-        <span className="leading-snug">
-          {settings.tradeName
-            ? `Incluye empaque de regalo y lazo artesanal ${settings.tradeName} de cortesía.`
-            : 'Incluye empaque de regalo y lazo artesanal de cortesía.'}
-        </span>
-      </div>
+      {settings.giftWrapText && (
+        <div className="p-3.5 rounded-2xl bg-[#fef7ee] border border-[#fae2c5] flex items-center gap-3 text-xs text-[#9a3412]">
+          <Gift className="w-5 h-5 flex-shrink-0 text-[#9b7036]" />
+          <span className="leading-snug">{settings.giftWrapText}</span>
+        </div>
+      )}
 
       {/* Submit Button */}
       <button

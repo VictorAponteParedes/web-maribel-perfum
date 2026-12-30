@@ -5,6 +5,10 @@ import { useWebSettingsStore } from '@/features/web-settings';
 export const PaymentStep: React.FC = () => {
   const settings = useWebSettingsStore((state) => state.settings);
   const bankDetails = settings.bankDetails || [];
+  const activePaymentMethods = (settings.paymentMethods || []).filter(
+    (m) => m.isActive
+  );
+  const primaryMethod = activePaymentMethods[0];
 
   return (
     <section className="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-sm space-y-5">
@@ -19,7 +23,7 @@ export const PaymentStep: React.FC = () => {
       </div>
 
       <div className="space-y-4 pt-1">
-        {/* Single Official Payment Card: Transferencia SIPAP */}
+        {/* Official Payment Card */}
         <div className="p-5 sm:p-6 rounded-2xl border-2 border-[#5a061a] bg-[#fdfbf9] shadow-xs relative overflow-hidden">
           {/* Top Row: Method Title & Badge */}
           <div className="flex items-start gap-4">
@@ -30,7 +34,7 @@ export const PaymentStep: React.FC = () => {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-serif font-bold text-base sm:text-lg text-stone-900">
-                  Transferencia Bancaria (SIPAP)
+                  {primaryMethod?.label || 'Transferencia Bancaria (SIPAP)'}
                 </h3>
                 <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -38,11 +42,26 @@ export const PaymentStep: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-                Abonás vía transferencia directa desde tu entidad bancaria o billetera virtual
-                {settings.country ? ` en ${settings.country}` : ''}.
+                {primaryMethod?.description ||
+                  `Abonás vía transferencia directa desde tu entidad bancaria o billetera virtual${settings.country ? ` en ${settings.country}` : ''}.`}
               </p>
             </div>
           </div>
+
+          {/* Métodos de pago adicionales configurados en BD */}
+          {activePaymentMethods.length > 1 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {activePaymentMethods.slice(1).map((method) => (
+                <span
+                  key={method.code}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>{method.label}</span>
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* Cuentas bancarias configuradas en BD */}
           {bankDetails.length > 0 && (

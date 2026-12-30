@@ -134,9 +134,11 @@ export const Header: React.FC<HeaderProps> = ({
             <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#5a061a] leading-none whitespace-nowrap">
               {settings.tradeName}
             </h1>
-            <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.25em] text-[#9b7036] uppercase mt-1 whitespace-nowrap">
-              Alta Perfumería & Regalos
-            </span>
+            {settings.tagline && (
+              <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.25em] text-[#9b7036] uppercase mt-1 whitespace-nowrap">
+                {settings.tagline}
+              </span>
+            )}
           </div>
         </div>
 

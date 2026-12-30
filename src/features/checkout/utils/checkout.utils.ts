@@ -71,11 +71,20 @@ export const buildWhatsAppUrl = (
   deliveryFee: number,
   total: number,
   boutiquePhone: string,
-  tradeName = ''
+  tradeName = '',
+  phoneCountryCode = ''
 ): string => {
   if (!boutiquePhone) return '';
 
   const storeGreeting = tradeName ? `¡Hola ${tradeName}!` : '¡Hola!';
+  const formattedCode = phoneCountryCode?.trim()
+    ? phoneCountryCode.trim().startsWith('+')
+      ? phoneCountryCode.trim()
+      : `+${phoneCountryCode.trim()}`
+    : '';
+  const formattedCustomerPhone = formattedCode
+    ? `${formattedCode} ${data.phone}`
+    : data.phone;
 
   const itemsSummary = items
     .map(
@@ -92,7 +101,7 @@ export const buildWhatsAppUrl = (
   const message = encodeURIComponent(
     `🛍️ *${storeGreeting} Quiero confirmar mi pedido #${orderNumber}*\n\n` +
       `👤 *Cliente:* ${data.fullName}\n` +
-      `📞 *WhatsApp:* +595 ${data.phone}\n` +
+      `📞 *WhatsApp:* ${formattedCustomerPhone}\n` +
       `🚚 *Modalidad:* ${
         data.deliveryType === 'DELIVERY'
           ? `Delivery (${selectedCity?.name ?? ''})`

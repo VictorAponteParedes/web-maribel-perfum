@@ -206,14 +206,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
                     <span>Subtotal</span>
                     <span>{formatCurrency(totalPrice)}</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-stone-500">
-                    <span>
-                      {settings.tradeName
-                        ? `Empaque de regalo ${settings.tradeName}`
-                        : 'Empaque de regalo'}
-                    </span>
-                    <span className="text-emerald-600 font-semibold">Gratis</span>
-                  </div>
+                  {settings.giftWrapText && (
+                    <div className="flex items-center justify-between text-xs text-stone-500">
+                      <span>{settings.giftWrapText}</span>
+                      <span className="text-emerald-600 font-semibold">Gratis</span>
+                    </div>
+                  )}
                   <div className="pt-2 border-t border-stone-100 flex items-center justify-between">
                     <div>
                       <span className="text-xs text-stone-500 block leading-tight">Total estimado</span>

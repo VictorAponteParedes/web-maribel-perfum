@@ -11,6 +11,14 @@ interface OrderSuccessViewProps {
 
 export const OrderSuccessView: React.FC<OrderSuccessViewProps> = ({ orderData, onBackToHome }) => {
   const settings = useWebSettingsStore((state) => state.settings);
+  const formattedCountryCode = settings.phoneCountryCode?.trim()
+    ? settings.phoneCountryCode.trim().startsWith('+')
+      ? settings.phoneCountryCode.trim()
+      : `+${settings.phoneCountryCode.trim()}`
+    : '';
+  const formattedPhone = formattedCountryCode
+    ? `${formattedCountryCode} ${orderData.phone}`
+    : orderData.phone;
   const pickupLocationLabel = [
     settings.tradeName || 'Retiro en Tienda',
     settings.storeAddress,
@@ -39,7 +47,7 @@ export const OrderSuccessView: React.FC<OrderSuccessViewProps> = ({ orderData, o
               <span>¿Qué sucederá ahora?</span>
             </p>
             <p>
-              Una de nuestras asesoras <strong>te escribirá de inmediato a tu WhatsApp (+595 {orderData.phone})</strong> para facilitarte los datos de la cuenta bancaria, verificar tu comprobante de transferencia y coordinar la entrega de tu paquete.
+              Una de nuestras asesoras <strong>te escribirá de inmediato a tu WhatsApp ({formattedPhone})</strong> para facilitarte los datos de la cuenta bancaria, verificar tu comprobante de transferencia y coordinar la entrega de tu paquete.
             </p>
           </div>
         </div>
@@ -71,7 +79,7 @@ export const OrderSuccessView: React.FC<OrderSuccessViewProps> = ({ orderData, o
 
           <div className="flex items-center justify-between pb-3 border-b border-stone-200/70">
             <span className="text-stone-500">WhatsApp:</span>
-            <span className="font-semibold text-stone-900">+595 {orderData.phone}</span>
+            <span className="font-semibold text-stone-900">{formattedPhone}</span>
           </div>
 
           <div className="flex items-start justify-between pb-3 border-b border-stone-200/70 gap-4">

@@ -168,7 +168,8 @@ export const useCheckout = () => {
         deliveryFee,
         total,
         boutiquePhone,
-        storeSettings.tradeName
+        storeSettings.tradeName,
+        storeSettings.phoneCountryCode
       );
 
       const confirmed: ConfirmedOrderData = {

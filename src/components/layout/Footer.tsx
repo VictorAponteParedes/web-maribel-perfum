@@ -49,9 +49,11 @@ export const Footer: React.FC = () => {
                 <h3 className="font-serif text-2xl font-bold text-white tracking-tight leading-none">
                   {settings.tradeName}
                 </h3>
-                <span className="text-[9.5px] font-bold tracking-[0.25em] text-amber-400 uppercase">
-                  Alta Perfumería & Regalos
-                </span>
+                {settings.tagline && (
+                  <span className="text-[9.5px] font-bold tracking-[0.25em] text-amber-400 uppercase">
+                    {settings.tagline}
+                  </span>
+                )}
               </div>
             </div>
             <p className="text-xs text-stone-400 leading-relaxed">

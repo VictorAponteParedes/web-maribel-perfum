@@ -1,12 +1,22 @@
 import React from 'react';
-import { Sparkles, Tag, ArrowRight } from 'lucide-react';
+import { Sparkles, Tag, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface CombosSectionHeaderProps {
   onViewAllCombos?: () => void;
+  showCarouselControls?: boolean;
+  canScrollLeft?: boolean;
+  canScrollRight?: boolean;
+  onScrollLeft?: () => void;
+  onScrollRight?: () => void;
 }
 
 export const CombosSectionHeader: React.FC<CombosSectionHeaderProps> = ({
   onViewAllCombos,
+  showCarouselControls = false,
+  canScrollLeft = false,
+  canScrollRight = false,
+  onScrollLeft,
+  onScrollRight,
 }) => {
   return (
     <div className="relative flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-stone-200/80 gap-4">
@@ -32,6 +42,29 @@ export const CombosSectionHeader: React.FC<CombosSectionHeaderProps> = ({
           <Tag className="w-3.5 h-3.5 stroke-[2]" />
           <span>Ahorro exclusivo</span>
         </div>
+
+        {showCarouselControls && (
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onScrollLeft}
+              disabled={!canScrollLeft}
+              aria-label="Ver combos anteriores"
+              className="w-9 h-9 rounded-xl border border-stone-200 bg-white text-stone-700 hover:border-[#5a061a]/40 hover:text-[#5a061a] hover:bg-rose-50/60 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-stone-200 flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
+            >
+              <ChevronLeft className="w-4 h-4 stroke-[2.25]" />
+            </button>
+            <button
+              type="button"
+              onClick={onScrollRight}
+              disabled={!canScrollRight}
+              aria-label="Ver siguientes combos"
+              className="w-9 h-9 rounded-xl border border-stone-200 bg-white text-stone-700 hover:border-[#5a061a]/40 hover:text-[#5a061a] hover:bg-rose-50/60 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-stone-200 flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
+            >
+              <ChevronRight className="w-4 h-4 stroke-[2.25]" />
+            </button>
+          </div>
+        )}
 
         {onViewAllCombos && (
           <button

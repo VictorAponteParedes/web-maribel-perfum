@@ -31,26 +31,16 @@ export const useHomeData = () => {
     fetchWebSettings();
   }, [fetchCategories, fetchCombos, fetchProducts, fetchWebSettings]);
 
-  const campaign: CampaignBanner = useMemo(() => {
-    if (campaigns && campaigns.length > 0) {
-      const top = campaigns[0];
-      return {
-        tag: top.tag || 'EDICIÓN ESPECIAL ✨',
-        title: top.title || 'Regalos que enamoran · Fragancias Exclusivas',
-        subtitle:
-          top.subtitle ||
-          `Envío gratis desde Gs. ${settings.freeShippingThreshold.toLocaleString('es-PY')} + Caja de lujo Maribel con tarjeta dedicatoria de obsequio.`,
-        ctaText: top.buttonText || 'Ver Colección Especial ✨',
-      };
-    }
-
+  const campaign: CampaignBanner | null = useMemo(() => {
+    if (!campaigns || campaigns.length === 0) return null;
+    const top = campaigns[0];
     return {
-      tag: 'EDICIÓN ESPECIAL ✨',
-      title: 'Regalos que enamoran · Fragancias Exclusivas',
-      subtitle: `Envío gratis desde Gs. ${settings.freeShippingThreshold.toLocaleString('es-PY')} + Caja de lujo Maribel con tarjeta dedicatoria de obsequio.`,
-      ctaText: 'Ver Colección Especial ✨',
+      tag: top.tag ?? '',
+      title: top.title ?? '',
+      subtitle: top.subtitle ?? '',
+      ctaText: top.buttonText ?? '',
     };
-  }, [campaigns, settings.freeShippingThreshold]);
+  }, [campaigns]);
 
   const filteredCombos = rawCombos.filter((combo) => {
     if (!searchQuery.trim()) return true;

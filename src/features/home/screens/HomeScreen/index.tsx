@@ -148,13 +148,15 @@ export const HomeScreen: React.FC = () => {
 
       {/* Main Content Container */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-        {/* Hero Campaign Banner (with Carousel and 4 dots) */}
-        <HeroCampaignBanner
-          campaign={campaign}
-          campaigns={campaigns}
-          onExploreClick={handleScrollToCombos}
-          onNavigateToCombos={() => navigate(WebRoutes.COMBOS)}
-        />
+        {/* Hero Campaign Banner (solo si existen campañas activas en BD) */}
+        {campaign && (
+          <HeroCampaignBanner
+            campaign={campaign}
+            campaigns={campaigns}
+            onExploreClick={handleScrollToCombos}
+            onNavigateToCombos={() => navigate(WebRoutes.COMBOS)}
+          />
+        )}
 
         {/* Secciones de la Portada ordenadas (Combos, Individuales y Secciones Dinámicas) */}
         {orderedHomeBlocks.map((block) => (

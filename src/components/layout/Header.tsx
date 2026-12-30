@@ -62,10 +62,12 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleWhatsappAdvisor = () => {
     const phone = getCleanWhatsAppNumber();
-    window.open(
-      `https://wa.me/${phone}?text=Hola%20Maribel%20Perfumer%C3%ADa,%20me%20gustar%C3%ADa%20recibir%20asesor%C3%ADa%20personalizada%20sobre%20fragancias%20y%20regalos`,
-      '_blank'
+    if (!phone) return;
+    const storeName = settings.tradeName || 'la tienda';
+    const msg = encodeURIComponent(
+      `Hola ${storeName}, me gustaría recibir asesoría personalizada sobre fragancias y regalos`
     );
+    window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
   };
 
   const handleLogoClick = () => {
@@ -107,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
       {/* Top Luxury Announcement Bar */}
-      {settings.announcementActive && (
+      {settings.announcementActive && settings.announcementText && (
         <div className="bg-gradient-to-r from-[#5a061a] via-[#750c25] to-[#5a061a] text-white text-[11px] sm:text-xs py-2 px-4 text-center font-medium tracking-wide flex items-center justify-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
           <span>{settings.announcementText}</span>
@@ -124,13 +126,13 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-md shadow-[#5a061a]/25 shrink-0 border border-stone-200/80 group-hover:scale-105 transition-transform">
             <img
               src={settings.logoUrl || logoAdmin}
-              alt={settings.tradeName || 'Maribel Perfum'}
+              alt={settings.tradeName}
               className="w-full h-full object-cover"
             />
           </div>
           <div className="flex flex-col">
             <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#5a061a] leading-none whitespace-nowrap">
-              {settings.tradeName || 'Maribel Perfum'}
+              {settings.tradeName}
             </h1>
             <span className="text-[9.5px] sm:text-[10px] font-bold tracking-[0.25em] text-[#9b7036] uppercase mt-1 whitespace-nowrap">
               Alta Perfumería & Regalos
@@ -152,14 +154,16 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Right Actions */}
         <div className="flex items-center gap-3 shrink-0">
           {/* Asesoría VIP WhatsApp Button */}
-          <button
-            type="button"
-            onClick={handleWhatsappAdvisor}
-            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#25D366]/40 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-100/70 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
-          >
-            <MessageCircle className="w-4 h-4 text-[#25D366] fill-[#25D366] shrink-0" />
-            <span>Asesoría WhatsApp</span>
-          </button>
+          {getCleanWhatsAppNumber() && (
+            <button
+              type="button"
+              onClick={handleWhatsappAdvisor}
+              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#25D366]/40 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-100/70 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+            >
+              <MessageCircle className="w-4 h-4 text-[#25D366] fill-[#25D366] shrink-0" />
+              <span>Asesoría WhatsApp</span>
+            </button>
+          )}
 
           {/* Cart Button */}
           <button

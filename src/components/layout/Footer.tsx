@@ -129,7 +129,11 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-center gap-2">
                 <Truck className="w-4 h-4 text-rose-400 flex-shrink-0" />
-                <span>Envíos rápidos a todo Paraguay</span>
+                <span>
+                  {settings.country
+                    ? `Envíos rápidos a todo ${settings.country}`
+                    : 'Envíos rápidos a todo el país'}
+                </span>
               </li>
             </ul>
           </div>
@@ -140,12 +144,16 @@ export const Footer: React.FC = () => {
               Envíos & Entregas
             </h4>
             <p className="text-xs text-stone-400 leading-relaxed mb-3">
-              Delivery en el día para {settings.city} y alrededores. Envíos diarios al interior vía encomienda segura.
+              {settings.city
+                ? `Delivery en el día para ${settings.city} y alrededores. Envíos diarios al interior vía encomienda segura.`
+                : 'Delivery en el día y envíos diarios al interior vía encomienda segura.'}
             </p>
             <div className="space-y-3">
-              <span className="inline-block px-3 py-1 bg-stone-800 rounded-lg text-emerald-400 text-xs font-semibold">
-                Envío Gratis desde {formatCurrency(settings.freeShippingThreshold)}
-              </span>
+              {settings.freeShippingThreshold > 0 && (
+                <span className="inline-block px-3 py-1 bg-stone-800 rounded-lg text-emerald-400 text-xs font-semibold">
+                  Envío Gratis desde {formatCurrency(settings.freeShippingThreshold)}
+                </span>
+              )}
 
               {/* Botón Interactivo: Ver Tienda en el Mapa */}
               <div>
@@ -170,15 +178,19 @@ export const Footer: React.FC = () => {
             <p className="text-xs text-stone-400 leading-relaxed mb-4">
               Nuestras asesoras olfativas te ayudan a elegir la fragancia ideal según la ocasión o personalidad.
             </p>
-            <a
-              href={`https://wa.me/${whatsappClean}?text=Hola%20Maribel%20Perfumer%C3%ADa,%20me%20gustar%C3%ADa%20recibir%20asesor%C3%ADa`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all"
-            >
-              <MessageCircle className="w-4 h-4 fill-current" />
-              <span>Chatear por WhatsApp</span>
-            </a>
+            {whatsappClean && (
+              <a
+                href={`https://wa.me/${whatsappClean}?text=${encodeURIComponent(
+                  `Hola ${settings.tradeName || 'la tienda'}, me gustaría recibir asesoría`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all"
+              >
+                <MessageCircle className="w-4 h-4 fill-current" />
+                <span>Chatear por WhatsApp</span>
+              </a>
+            )}
           </div>
         </div>
 

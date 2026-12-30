@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Store, Gift, ShoppingCart, MessageCircleHeart } from 'lucide-react';
 import { useCartStore } from '@/features/cart/store/useCartStore';
+import { useWebSettingsStore } from '@/features/web-settings';
 import { WebRoutes } from '@/navigation/routes';
 
 export const BottomNav: React.FC = () => {
@@ -9,6 +10,9 @@ export const BottomNav: React.FC = () => {
   const navigate = useNavigate();
   const itemsCount = useCartStore((state) => state.getTotalItemsCount());
   const openDrawer = useCartStore((state) => state.openDrawer);
+  const settings = useWebSettingsStore((state) => state.settings);
+  const getCleanWhatsAppNumber = useWebSettingsStore((state) => state.getCleanWhatsAppNumber);
+  const whatsappClean = getCleanWhatsAppNumber();
 
   const pathname = location.pathname;
 
@@ -39,10 +43,12 @@ export const BottomNav: React.FC = () => {
     }
 
     if (tab === 'asesoria') {
-      window.open(
-        'https://wa.me/595981000000?text=Hola%20Maribel%20Perfumer%C3%ADa,%20me%20gustar%C3%ADa%20recibir%20asesor%C3%ADa%20personalizada%20sobre%20fragancias',
-        '_blank'
+      if (!whatsappClean) return;
+      const storeName = settings.tradeName || 'la tienda';
+      const msg = encodeURIComponent(
+        `Hola ${storeName}, me gustaría recibir asesoría personalizada sobre fragancias`
       );
+      window.open(`https://wa.me/${whatsappClean}?text=${msg}`, '_blank');
       return;
     }
   };

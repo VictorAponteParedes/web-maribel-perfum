@@ -1,6 +1,7 @@
 import React from 'react';
 import { Gift, ShieldCheck, ShoppingCart, ArrowRight, Loader2 } from 'lucide-react';
 import { CartItem } from '@/features/cart/types/cart.types';
+import { useWebSettingsStore } from '@/features/web-settings';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { DeliveryType } from '../types/checkout.types';
 
@@ -21,6 +22,7 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
   cityName,
   isSubmitting = false,
 }) => {
+  const settings = useWebSettingsStore((state) => state.settings);
   const actualDeliveryFee = deliveryType === 'PICKUP' ? 0 : deliveryFee;
   const total = subtotal + actualDeliveryFee;
 
@@ -97,7 +99,9 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
       <div className="p-3.5 rounded-2xl bg-[#fef7ee] border border-[#fae2c5] flex items-center gap-3 text-xs text-[#9a3412]">
         <Gift className="w-5 h-5 flex-shrink-0 text-[#9b7036]" />
         <span className="leading-snug">
-          Incluye empaque de regalo y lazo artesanal Maribel de cortesía.
+          {settings.tradeName
+            ? `Incluye empaque de regalo y lazo artesanal ${settings.tradeName} de cortesía.`
+            : 'Incluye empaque de regalo y lazo artesanal de cortesía.'}
         </span>
       </div>
 

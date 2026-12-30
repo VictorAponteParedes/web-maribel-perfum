@@ -3,6 +3,7 @@ import { Control, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { Bike, Store, Building2, MapPin, Compass, Navigation, CheckCircle2, Loader2 } from 'lucide-react';
 import { ControlledInput } from '@/components/ui/ControlledInput';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
+import { useWebSettingsStore } from '@/features/web-settings';
 import {
   CheckoutFormValues,
   CityOption,
@@ -17,6 +18,7 @@ interface DeliveryStepProps {
   departments: DepartmentLocation[];
   availableCities: CityOption[];
   isLoadingLocations?: boolean;
+  locationsError?: string | null;
 }
 
 export const DeliveryStep: React.FC<DeliveryStepProps> = ({
@@ -26,7 +28,9 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
   departments,
   availableCities,
   isLoadingLocations = false,
+  locationsError = null,
 }) => {
+  const settings = useWebSettingsStore((state) => state.settings);
   const deliveryType = watch('deliveryType');
   const latitude = watch('latitude');
   const longitude = watch('longitude');
@@ -51,9 +55,11 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
       },
       () => {
         setIsLocating(false);
-        // Coordenadas simuladas si el usuario deniega o está en localhost
-        setValue('latitude', -25.2867, { shouldValidate: true });
-        setValue('longitude', -57.6470, { shouldValidate: true });
+        setValue('latitude', null, { shouldValidate: true });
+        setValue('longitude', null, { shouldValidate: true });
+        setGpsError(
+          'No pudimos obtener tu ubicación GPS. Verifica los permisos del navegador o ingresa tu dirección manualmente.'
+        );
       },
       { timeout: 8000, enableHighAccuracy: true }
     );
@@ -123,6 +129,12 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
       {/* Delivery Fields Container */}
       {deliveryType === 'DELIVERY' ? (
         <div className="space-y-4 pt-1">
+          {locationsError && (
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+              {locationsError}
+            </div>
+          )}
+
           {/* Departamento y Ciudad de Destino */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {departments.length > 0 && (
@@ -235,12 +247,20 @@ export const DeliveryStep: React.FC<DeliveryStepProps> = ({
         </div>
       ) : (
         /* Pickup Notice */
-        <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs text-stone-700 space-y-1">
+        <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs text-stone-700 space-y-1.5">
           <p className="font-bold text-[#9b7036]">
-            📍 Boutique Central Maribel Perfumería
+            📍 {settings.tradeName || 'Retiro en Tienda'}
           </p>
+          {(settings.storeAddress || settings.city) && (
+            <p className="text-stone-800 font-medium">
+              {[settings.storeAddress, settings.city].filter(Boolean).join(' · ')}
+            </p>
+          )}
+          {settings.openingHours && (
+            <p className="text-stone-600">Horario: {settings.openingHours}</p>
+          )}
           <p>
-            Tu pedido estará empacado y listo para retirar en nuestra boutique oficial una vez confirmada la orden. Sin costo adicional de envío.
+            Tu pedido estará empacado y listo para retirar en nuestra tienda una vez confirmada la orden. Sin costo adicional de envío.
           </p>
         </div>
       )}

@@ -7,9 +7,6 @@ import {
   CreateOrderPayload,
 } from '../types/checkout.types';
 
-// Teléfono oficial de WhatsApp de Maribel Perfumería por defecto
-export const DEFAULT_BOUTIQUE_PHONE = '595986314630';
-
 export const isUuid = (id: string): boolean => {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     id
@@ -19,8 +16,9 @@ export const isUuid = (id: string): boolean => {
 export const buildOrderPayload = (
   data: CheckoutFormValues,
   items: CartItem[],
-  selectedCity: CityOption,
-  deliveryFee: number
+  selectedCity: CityOption | null,
+  deliveryFee: number,
+  fallbackBrand = ''
 ): CreateOrderPayload => {
   const orderItems: CreateOrderItemPayload[] = items.map((item) => {
     // Si subtitle contiene tamaño (ej: '85ml'), extraerlo
@@ -28,7 +26,7 @@ export const buildOrderPayload = (
     const size = sizeMatch ? sizeMatch[1] : undefined;
 
     // Extraer marca si está presente en el subtítulo
-    const brand = item.subtitle?.split('·')[0]?.trim() || 'Maribel Perfum';
+    const brand = item.subtitle?.split('·')[0]?.trim() || fallbackBrand;
 
     return {
       barcode: (item.barcode || item.id).trim(),
@@ -51,7 +49,7 @@ export const buildOrderPayload = (
     status: 'PENDING',
     notes: data.giftNote?.trim() || undefined,
     location:
-      data.deliveryType === 'DELIVERY'
+      data.deliveryType === 'DELIVERY' && selectedCity
         ? {
             city: selectedCity.name,
             address: data.address.trim(),
@@ -68,12 +66,17 @@ export const buildWhatsAppUrl = (
   orderNumber: string,
   data: CheckoutFormValues,
   items: CartItem[],
-  selectedCity: CityOption,
+  selectedCity: CityOption | null,
   subtotal: number,
   deliveryFee: number,
   total: number,
-  boutiquePhone: string = DEFAULT_BOUTIQUE_PHONE
+  boutiquePhone: string,
+  tradeName = ''
 ): string => {
+  if (!boutiquePhone) return '';
+
+  const storeGreeting = tradeName ? `¡Hola ${tradeName}!` : '¡Hola!';
+
   const itemsSummary = items
     .map(
       (i) =>
@@ -87,13 +90,13 @@ export const buildWhatsAppUrl = (
       : '';
 
   const message = encodeURIComponent(
-    `🛍️ *¡Hola Maribel Perfumería! Quiero confirmar mi pedido #${orderNumber}*\n\n` +
+    `🛍️ *${storeGreeting} Quiero confirmar mi pedido #${orderNumber}*\n\n` +
       `👤 *Cliente:* ${data.fullName}\n` +
       `📞 *WhatsApp:* +595 ${data.phone}\n` +
       `🚚 *Modalidad:* ${
         data.deliveryType === 'DELIVERY'
-          ? `Delivery (${selectedCity.name})`
-          : 'Retiro en Boutique'
+          ? `Delivery (${selectedCity?.name ?? ''})`
+          : 'Retiro en Tienda'
       }\n` +
       (data.deliveryType === 'DELIVERY' ? `📍 *Dirección:* ${data.address}\n` : '') +
       (data.reference ? `🏡 *Referencia:* ${data.reference}\n` : '') +

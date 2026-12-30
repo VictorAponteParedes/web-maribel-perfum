@@ -1,5 +1,4 @@
 export {
-  DEFAULT_BOUTIQUE_PHONE,
   isUuid,
   buildOrderPayload,
   buildWhatsAppUrl,

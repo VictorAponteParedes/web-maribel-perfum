@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, MessageCircle, ArrowLeft, Landmark, Sparkles } from 'lucide-react';
 import { ConfirmedOrderData } from '../types/checkout.types';
+import { useWebSettingsStore } from '@/features/web-settings';
 import { formatCurrency } from '@/utils/formatCurrency';
 
 interface OrderSuccessViewProps {
@@ -9,6 +10,13 @@ interface OrderSuccessViewProps {
 }
 
 export const OrderSuccessView: React.FC<OrderSuccessViewProps> = ({ orderData, onBackToHome }) => {
+  const settings = useWebSettingsStore((state) => state.settings);
+  const pickupLocationLabel = [
+    settings.tradeName || 'Retiro en Tienda',
+    settings.storeAddress,
+  ]
+    .filter(Boolean)
+    .join(' - ');
   return (
     <div className="max-w-2xl mx-auto py-8 sm:py-12 px-4 animate-in fade-in duration-300">
       <div className="bg-white rounded-3xl p-8 sm:p-10 border border-stone-200/90 shadow-xl text-center space-y-6">
@@ -37,20 +45,22 @@ export const OrderSuccessView: React.FC<OrderSuccessViewProps> = ({ orderData, o
         </div>
 
         {/* WhatsApp Big CTA Button */}
-        <div className="pt-2">
-          <a
-            href={orderData.whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="w-full bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.99] text-white font-bold text-base py-4 px-6 rounded-2xl flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/25 transition-all cursor-pointer"
-          >
-            <MessageCircle className="w-6 h-6 fill-current" />
-            <span>Hablar con la asesora por WhatsApp</span>
-          </a>
-          <p className="text-xs text-stone-400 mt-2">
-            Si deseas agilizar el proceso, presiona el botón para enviarle los datos de tu orden directamente.
-          </p>
-        </div>
+        {orderData.whatsappUrl && (
+          <div className="pt-2">
+            <a
+              href={orderData.whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full bg-[#25D366] hover:bg-[#20ba59] active:scale-[0.99] text-white font-bold text-base py-4 px-6 rounded-2xl flex items-center justify-center gap-3 shadow-xl shadow-emerald-600/25 transition-all cursor-pointer"
+            >
+              <MessageCircle className="w-6 h-6 fill-current" />
+              <span>Hablar con la asesora por WhatsApp</span>
+            </a>
+            <p className="text-xs text-stone-400 mt-2">
+              Si deseas agilizar el proceso, presiona el botón para enviarle los datos de tu orden directamente.
+            </p>
+          </div>
+        )}
 
         {/* Order Details Card */}
         <div className="bg-stone-50 rounded-2xl p-6 text-left border border-stone-200/80 space-y-3.5 text-xs sm:text-sm">
@@ -69,7 +79,7 @@ export const OrderSuccessView: React.FC<OrderSuccessViewProps> = ({ orderData, o
             <span className="font-semibold text-stone-900 text-right">
               {orderData.deliveryType === 'DELIVERY'
                 ? `Delivery (${orderData.cityName}) - ${orderData.address}`
-                : 'Retiro en Boutique Central Maribel'}
+                : pickupLocationLabel}
             </span>
           </div>
 

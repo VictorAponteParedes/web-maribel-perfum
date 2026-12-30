@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import { useCartStore } from '@/features/cart/store/useCartStore';
 import { useWebSettingsStore } from '@/features/web-settings';
-import { PARAGUAY_CITIES } from '../constants/cities.constants';
 import {
   CheckoutFormValues,
   CityOption,
@@ -18,9 +17,12 @@ export const useCheckout = () => {
   const items = useCartStore((state) => state.items);
   const subtotal = useCartStore((state) => state.getTotalPrice());
   const clearCart = useCartStore((state) => state.clearCart);
+  const settings = useWebSettingsStore((state) => state.settings);
+  const fetchWebSettings = useWebSettingsStore((state) => state.fetchWebSettings);
 
   const [departments, setDepartments] = useState<DepartmentLocation[]>([]);
   const [isLoadingLocations, setIsLoadingLocations] = useState(true);
+  const [locationsError, setLocationsError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] =
     useState<ConfirmedOrderData | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export const useCheckout = () => {
       phone: '',
       deliveryType: 'DELIVERY',
       departmentId: '',
-      cityId: 'asuncion',
+      cityId: '',
       address: '',
       reference: '',
       latitude: null,
@@ -49,14 +51,25 @@ export const useCheckout = () => {
   const cityId = watch('cityId');
 
   useEffect(() => {
+    fetchWebSettings();
+  }, [fetchWebSettings]);
+
+  useEffect(() => {
     let isMounted = true;
     setIsLoadingLocations(true);
+    setLocationsError(null);
 
     locationsService
       .fetchActiveDepartments()
       .then((list) => {
-        if (!isMounted || list.length === 0) return;
+        if (!isMounted) return;
         setDepartments(list);
+        if (list.length === 0) {
+          setLocationsError(
+            'No hay zonas de envío configuradas en este momento.'
+          );
+          return;
+        }
         const defaultDept = list[0];
         const defaultCity = defaultDept.cities[0];
         setValue('departmentId', defaultDept.id);
@@ -65,7 +78,11 @@ export const useCheckout = () => {
         }
       })
       .catch(() => {
-        // Fallback silencioso a PARAGUAY_CITIES si el backend aún no cargó
+        if (isMounted) {
+          setLocationsError(
+            'No se pudieron cargar las zonas de envío. Intenta recargar la página.'
+          );
+        }
       })
       .finally(() => {
         if (isMounted) setIsLoadingLocations(false);
@@ -90,18 +107,22 @@ export const useCheckout = () => {
         departmentName: selectedDepartment.name,
       }));
     }
-    return PARAGUAY_CITIES;
+    return [];
   }, [selectedDepartment]);
 
-  const selectedCity: CityOption = useMemo(() => {
-    return (
-      availableCities.find((c) => c.id === cityId) ||
-      availableCities[0] ||
-      PARAGUAY_CITIES[0]
-    );
+  const selectedCity: CityOption | null = useMemo(() => {
+    if (availableCities.length === 0) return null;
+    return availableCities.find((c) => c.id === cityId) || availableCities[0];
   }, [availableCities, cityId]);
 
-  const deliveryFee = deliveryType === 'PICKUP' ? 0 : selectedCity.deliveryFee;
+  const qualifiesForFreeShipping =
+    settings.freeShippingThreshold > 0 &&
+    subtotal >= settings.freeShippingThreshold;
+
+  const deliveryFee =
+    deliveryType === 'PICKUP' || qualifiesForFreeShipping
+      ? 0
+      : (selectedCity?.deliveryFee ?? 0);
   const total = subtotal + deliveryFee;
 
   const onSubmit = async (data: CheckoutFormValues) => {
@@ -110,17 +131,34 @@ export const useCheckout = () => {
       return;
     }
 
+    if (data.deliveryType === 'DELIVERY' && !selectedCity) {
+      setSubmitError(
+        'Debes seleccionar una ciudad de entrega válida antes de confirmar.'
+      );
+      return;
+    }
+
     setSubmitError(null);
 
     try {
+      const storeSettings = useWebSettingsStore.getState().settings;
+
       // 1. Construir el payload tipado para el backend
-      const payload = buildOrderPayload(data, items, selectedCity, deliveryFee);
+      const payload = buildOrderPayload(
+        data,
+        items,
+        selectedCity,
+        deliveryFee,
+        storeSettings.tradeName
+      );
 
       // 2. Registrar el pedido real en la base de datos a través de la API
       const savedOrder = await checkoutService.createOrder(payload);
 
       // 3. Generar la URL de WhatsApp con el número de orden oficial del backend y el teléfono configurado
-      const boutiquePhone = useWebSettingsStore.getState().getCleanWhatsAppNumber();
+      const boutiquePhone = useWebSettingsStore
+        .getState()
+        .getCleanWhatsAppNumber();
       const whatsappUrl = buildWhatsAppUrl(
         savedOrder.orderNumber,
         data,
@@ -129,7 +167,8 @@ export const useCheckout = () => {
         subtotal,
         deliveryFee,
         total,
-        boutiquePhone
+        boutiquePhone,
+        storeSettings.tradeName
       );
 
       const confirmed: ConfirmedOrderData = {
@@ -137,7 +176,7 @@ export const useCheckout = () => {
         customerName: data.fullName,
         phone: data.phone,
         deliveryType: data.deliveryType,
-        cityName: selectedCity.name,
+        cityName: selectedCity?.name ?? '',
         address: data.address,
         reference: data.reference,
         coordinates:
@@ -193,6 +232,7 @@ export const useCheckout = () => {
     departments,
     availableCities,
     isLoadingLocations,
+    locationsError,
     selectedCity,
     confirmedOrder,
     submitError,

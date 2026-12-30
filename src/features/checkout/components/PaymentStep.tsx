@@ -1,7 +1,11 @@
 import React from 'react';
 import { Landmark, MessageCircle, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { useWebSettingsStore } from '@/features/web-settings';
 
 export const PaymentStep: React.FC = () => {
+  const settings = useWebSettingsStore((state) => state.settings);
+  const bankDetails = settings.bankDetails || [];
+
   return (
     <section className="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-sm space-y-5">
       {/* Step Header */}
@@ -34,10 +38,37 @@ export const PaymentStep: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-1 leading-relaxed">
-                Abonás vía transferencia directa desde cualquier entidad bancaria o billetera virtual de Paraguay (Itaú, Continental, BNF, Atlas, etc.).
+                Abonás vía transferencia directa desde tu entidad bancaria o billetera virtual
+                {settings.country ? ` en ${settings.country}` : ''}.
               </p>
             </div>
           </div>
+
+          {/* Cuentas bancarias configuradas en BD */}
+          {bankDetails.length > 0 && (
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {bankDetails.map((account, index) => (
+                <div
+                  key={`${account.bank}-${account.accountNumber}-${index}`}
+                  className="p-3.5 rounded-xl bg-white border border-stone-200/80 text-xs space-y-1"
+                >
+                  <p className="font-bold text-stone-900">{account.bank}</p>
+                  {account.accountType && (
+                    <p className="text-stone-500">{account.accountType}</p>
+                  )}
+                  <p className="text-stone-700">
+                    Cuenta: <strong className="font-mono">{account.accountNumber}</strong>
+                  </p>
+                  {account.holder && (
+                    <p className="text-stone-600">Titular: {account.holder}</p>
+                  )}
+                  {account.ruc && (
+                    <p className="text-stone-500">RUC/CI: {account.ruc}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Coordinación por WhatsApp Box */}
           <div className="mt-5 p-4 rounded-xl bg-gradient-to-r from-rose-50/80 via-amber-50/60 to-rose-50/80 border border-rose-100/90 space-y-2">
@@ -46,7 +77,7 @@ export const PaymentStep: React.FC = () => {
               <span>¿Cómo coordinamos tu pago?</span>
             </div>
             <p className="text-xs text-stone-600 leading-relaxed">
-              Una vez que confirmes el pedido, <strong>una de nuestras asesoras te escribirá de inmediato a tu WhatsApp</strong> para facilitarte los datos de la cuenta bancaria, verificar tu comprobante de transferencia y coordinar la entrega o despacho de tu paquete.
+              Una vez que confirmes el pedido, <strong>una de nuestras asesoras te escribirá de inmediato a tu WhatsApp</strong> para verificar tu comprobante de transferencia y coordinar la entrega o despacho de tu paquete.
             </p>
           </div>
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Minus, Trash2, ShoppingCart, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { useCartStore } from '../store/useCartStore';
+import { useWebSettingsStore } from '@/features/web-settings';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { WebRoutes } from '@/navigation/routes';
 
@@ -19,10 +20,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
   const totalPrice = useCartStore((state) => state.getTotalPrice());
+  const settings = useWebSettingsStore((state) => state.settings);
 
-  const FREE_SHIPPING_THRESHOLD = 250000;
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - totalPrice);
-  const progressPercent = Math.min(100, Math.round((totalPrice / FREE_SHIPPING_THRESHOLD) * 100));
+  const freeShippingThreshold = settings.freeShippingThreshold;
+  const hasFreeShippingGoal = freeShippingThreshold > 0;
+  const remainingForFreeShipping = hasFreeShippingGoal
+    ? Math.max(0, freeShippingThreshold - totalPrice)
+    : 0;
+  const progressPercent = hasFreeShippingGoal
+    ? Math.min(100, Math.round((totalPrice / freeShippingThreshold) * 100))
+    : 0;
 
   const handleCheckoutClick = () => {
     closeDrawer();
@@ -83,23 +90,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
               </div>
 
               {/* Free Shipping & Gift Progress */}
-              <div className="bg-gradient-to-r from-rose-50 to-amber-50/70 px-5 py-3 border-b border-rose-100/60">
-                <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                  <span className="text-[#5a061a] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#9b7036]" />
-                    {remainingForFreeShipping === 0
-                      ? '¡Genial! Calificas para Envío Gratis + Caja de Lujo'
-                      : `Faltan ${formatCurrency(remainingForFreeShipping)} para Envío Gratis`}
-                  </span>
-                  <span className="text-[11px] text-stone-500">{progressPercent}%</span>
+              {hasFreeShippingGoal && (
+                <div className="bg-gradient-to-r from-rose-50 to-amber-50/70 px-5 py-3 border-b border-rose-100/60">
+                  <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
+                    <span className="text-[#5a061a] flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#9b7036]" />
+                      {remainingForFreeShipping === 0
+                        ? '¡Genial! Calificas para Envío Gratis + Caja de Lujo'
+                        : `Faltan ${formatCurrency(remainingForFreeShipping)} para Envío Gratis`}
+                    </span>
+                    <span className="text-[11px] text-stone-500">{progressPercent}%</span>
+                  </div>
+                  <div className="w-full bg-rose-200/50 rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className="bg-[#5a061a] h-full rounded-full transition-all duration-300"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full bg-rose-200/50 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="bg-[#5a061a] h-full rounded-full transition-all duration-300"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
+              )}
 
               {/* Items List */}
               <div className="flex-1 overflow-y-auto px-5 py-4 divide-y divide-stone-200/80">
@@ -198,7 +207,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
                     <span>{formatCurrency(totalPrice)}</span>
                   </div>
                   <div className="flex items-center justify-between text-xs text-stone-500">
-                    <span>Empaque de regalo Maribel</span>
+                    <span>
+                      {settings.tradeName
+                        ? `Empaque de regalo ${settings.tradeName}`
+                        : 'Empaque de regalo'}
+                    </span>
                     <span className="text-emerald-600 font-semibold">Gratis</span>
                   </div>
                   <div className="pt-2 border-t border-stone-100 flex items-center justify-between">

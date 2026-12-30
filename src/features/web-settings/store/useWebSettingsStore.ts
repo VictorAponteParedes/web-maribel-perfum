@@ -45,16 +45,20 @@ export const useWebSettingsStore = create<WebSettingsState>((set, get) => ({
   },
 
   getCleanWhatsAppNumber: () => {
-    const rawNumber = get().settings.whatsappNumber?.trim() ?? '';
+    const { whatsappNumber, phoneCountryCode } = get().settings;
+    const rawNumber = whatsappNumber?.trim() ?? '';
     if (!rawNumber) return '';
     // Limpiar espacios, guiones y símbolos
     let clean = rawNumber.replace(/\D/g, '');
     if (!clean) return '';
-    // Si empieza con 0 (ej: 0981...), reemplazar el 0 por el código de país Paraguay 595
-    if (clean.startsWith('0')) {
-      clean = '595' + clean.slice(1);
-    } else if (!clean.startsWith('595')) {
-      clean = '595' + clean;
+
+    const countryCode = (phoneCountryCode || '').replace(/\D/g, '');
+    if (countryCode) {
+      if (clean.startsWith('0')) {
+        clean = countryCode + clean.slice(1);
+      } else if (!clean.startsWith(countryCode)) {
+        clean = countryCode + clean;
+      }
     }
     return clean;
   },

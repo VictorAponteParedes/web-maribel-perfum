@@ -11,15 +11,26 @@ export interface DeliveryRate {
   cost: number;
 }
 
+export interface PaymentMethodConfig {
+  code: string;
+  label: string;
+  description?: string;
+  isActive: boolean;
+}
+
 export interface WebStoreSettings {
   tradeName: string;
+  tagline: string;
   storeBio: string;
   whatsappNumber: string;
+  phoneCountryCode: string;
   businessPhone: string;
   storeAddress: string;
   city: string;
   country: string;
   mapsUrl: string;
+  storeLatitude: number | null;
+  storeLongitude: number | null;
   openingHours: string;
   instagramUrl: string;
   facebookUrl?: string;
@@ -29,10 +40,12 @@ export interface WebStoreSettings {
   announcementText: string;
   announcementActive: boolean;
   freeShippingThreshold: number;
+  giftWrapText: string;
   showStockInWeb: boolean;
   lowStockThreshold: number;
   blockOutOfStockOrders: boolean;
   bankDetails: BankDetail[];
+  paymentMethods: PaymentMethodConfig[];
   deliveryRates: DeliveryRate[];
 }
 

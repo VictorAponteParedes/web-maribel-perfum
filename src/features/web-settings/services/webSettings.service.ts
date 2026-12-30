@@ -8,13 +8,17 @@ export interface WebSettingsResponse {
 
 export const DEFAULT_WEB_SETTINGS: WebStoreSettings = {
   tradeName: '',
+  tagline: '',
   storeBio: '',
   whatsappNumber: '',
+  phoneCountryCode: '',
   businessPhone: '',
   storeAddress: '',
   city: '',
   country: '',
   mapsUrl: '',
+  storeLatitude: null,
+  storeLongitude: null,
   openingHours: '',
   instagramUrl: '',
   facebookUrl: '',
@@ -24,10 +28,12 @@ export const DEFAULT_WEB_SETTINGS: WebStoreSettings = {
   announcementText: '',
   announcementActive: false,
   freeShippingThreshold: 0,
+  giftWrapText: '',
   showStockInWeb: true,
   lowStockThreshold: 0,
   blockOutOfStockOrders: true,
   bankDetails: [],
+  paymentMethods: [],
   deliveryRates: [],
 };
 
@@ -39,13 +45,25 @@ export const webSettingsService = {
     const rawSettings = raw.settings ?? raw ?? {};
     const settings: WebStoreSettings = {
       tradeName: rawSettings.tradeName ?? '',
+      tagline: rawSettings.tagline ?? '',
       storeBio: rawSettings.storeBio ?? '',
       whatsappNumber: rawSettings.whatsappNumber ?? '',
+      phoneCountryCode: rawSettings.phoneCountryCode ?? '',
       businessPhone: rawSettings.businessPhone ?? '',
       storeAddress: rawSettings.storeAddress ?? '',
       city: rawSettings.city ?? '',
       country: rawSettings.country ?? '',
       mapsUrl: rawSettings.mapsUrl ?? '',
+      storeLatitude:
+        rawSettings.storeLatitude !== undefined &&
+        rawSettings.storeLatitude !== null
+          ? Number(rawSettings.storeLatitude)
+          : null,
+      storeLongitude:
+        rawSettings.storeLongitude !== undefined &&
+        rawSettings.storeLongitude !== null
+          ? Number(rawSettings.storeLongitude)
+          : null,
       openingHours: rawSettings.openingHours ?? '',
       instagramUrl: rawSettings.instagramUrl ?? '',
       facebookUrl: rawSettings.facebookUrl ?? '',
@@ -59,6 +77,7 @@ export const webSettingsService = {
         rawSettings.freeShippingThreshold !== null
           ? Number(rawSettings.freeShippingThreshold)
           : 0,
+      giftWrapText: rawSettings.giftWrapText ?? '',
       showStockInWeb:
         rawSettings.showStockInWeb !== undefined
           ? Boolean(rawSettings.showStockInWeb)
@@ -74,6 +93,9 @@ export const webSettingsService = {
           : true,
       bankDetails: Array.isArray(rawSettings.bankDetails)
         ? rawSettings.bankDetails
+        : [],
+      paymentMethods: Array.isArray(rawSettings.paymentMethods)
+        ? rawSettings.paymentMethods
         : [],
       deliveryRates: Array.isArray(rawSettings.deliveryRates)
         ? rawSettings.deliveryRates

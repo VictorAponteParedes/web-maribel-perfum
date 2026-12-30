@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ProductCornerRibbon } from '@/components/ProductCornerRibbon';
 
 interface ProductDetailGalleryProps {
   images: string[];
@@ -40,11 +41,7 @@ export const ProductDetailGallery: React.FC<ProductDetailGalleryProps> = ({
           />
         </AnimatePresence>
 
-        {badge && (
-          <span className="absolute top-4 left-4 bg-stone-900/90 backdrop-blur-xs text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-md">
-            {badge}
-          </span>
-        )}
+        {badge && <ProductCornerRibbon label={badge} size="lg" />}
 
         {sizeLabel && (
           <span className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-xs text-stone-800 text-xs font-bold px-3 py-1 rounded-lg shadow-sm border border-stone-200">

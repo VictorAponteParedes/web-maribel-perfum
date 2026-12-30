@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ProductCornerRibbon } from './ProductCornerRibbon';
 
 interface ProductImageCarouselProps {
   images: string[];
@@ -60,12 +61,8 @@ export const ProductImageCarousel: React.FC<ProductImageCarouselProps> = ({
         />
       </AnimatePresence>
 
-      {/* Badge Flotante (ej. Más Vendido, Exclusivo) */}
-      {badge && (
-        <span className="absolute top-2.5 left-2.5 z-10 bg-stone-900/85 backdrop-blur-xs text-white text-[10px] sm:text-xs font-semibold px-2.5 py-1 rounded-md shadow-xs">
-          {badge}
-        </span>
-      )}
+      {/* Cinta arqueada en esquina superior izquierda (ej. Más Vendido, Exclusivo) */}
+      {badge && <ProductCornerRibbon label={badge} size="sm" />}
 
       {/* Flechas de Navegación (visibles en hover en desktop si hay más de 1 imagen) */}
       {displayImages.length > 1 && (

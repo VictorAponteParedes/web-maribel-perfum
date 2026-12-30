@@ -28,6 +28,7 @@ export interface Combo {
   price: number;
   imageUrl: string;
   images?: string[];
+  tags?: string[];
   inStock: boolean;
   items?: Array<{
     productId: string;

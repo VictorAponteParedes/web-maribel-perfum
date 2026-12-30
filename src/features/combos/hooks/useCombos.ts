@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useCombosStore } from '../store/useCombosStore';
-import { COMBO_TAGS, filterCombos } from '../utils/combos.utils';
+import { extractComboTags, filterCombos } from '../utils/combos.utils';
 
 export const useCombos = (initialTag: string = 'Todos') => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -19,6 +19,8 @@ export const useCombos = (initialTag: string = 'Todos') => {
     return fetchCombos(true);
   }, [fetchCombos]);
 
+  const tags = useMemo(() => extractComboTags(combos), [combos]);
+
   const filteredCombos = useMemo(() => {
     return filterCombos(combos, selectedTag, searchQuery);
   }, [combos, selectedTag, searchQuery]);
@@ -32,7 +34,7 @@ export const useCombos = (initialTag: string = 'Todos') => {
     setSearchQuery,
     selectedTag,
     setSelectedTag,
-    tags: COMBO_TAGS,
+    tags,
     refetch,
   };
 };

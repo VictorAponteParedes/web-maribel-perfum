@@ -61,6 +61,32 @@ export const mapBackendComboToCombo = (raw: BackendCombo): Combo => {
       ? [resolvedImage]
       : [];
 
+  const explicitTags = Array.isArray(raw.tags)
+    ? raw.tags.map((t) => String(t).trim()).filter(Boolean)
+    : [];
+
+  const derivedCategoryTags =
+    explicitTags.length > 0
+      ? []
+      : Array.from(
+          new Set(
+            (raw.items || [])
+              .map((item) => {
+                const cat = item.product?.category;
+                if (typeof cat === 'object' && cat !== null) {
+                  return cat.name?.trim() || '';
+                }
+                if (typeof cat === 'string') {
+                  return cat.trim();
+                }
+                return '';
+              })
+              .filter(Boolean)
+          )
+        );
+
+  const tags = explicitTags.length > 0 ? explicitTags : derivedCategoryTags;
+
   return {
     id: raw.id,
     title: raw.title,
@@ -73,6 +99,7 @@ export const mapBackendComboToCombo = (raw: BackendCombo): Combo => {
     price,
     imageUrl: resolvedImage,
     images,
+    tags,
     inStock: raw.isActive,
     items,
   };

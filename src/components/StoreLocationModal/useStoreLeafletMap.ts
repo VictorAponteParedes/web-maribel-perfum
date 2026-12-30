@@ -1,28 +1,56 @@
 import { useEffect, useRef, useState } from 'react';
 import { WebStoreSettings } from '@/features/web-settings';
-import { parseStoreCoordinates } from './types';
+import { resolveStoreCoordinates } from './types';
 
-// Tipado extendido de Window para soportar Leaflet cargado por CDN
+interface LeafletMapInstance {
+  remove: () => void;
+  invalidateSize: () => void;
+}
+
+interface LeafletLayer {
+  addTo: (map: LeafletMapInstance) => LeafletLayer;
+  bindPopup: (html: string) => LeafletLayer;
+  openPopup: () => LeafletLayer;
+}
+
+interface LeafletApi {
+  map: (el: HTMLElement, options: Record<string, unknown>) => LeafletMapInstance;
+  tileLayer: (url: string, options: Record<string, unknown>) => LeafletLayer;
+  divIcon: (options: Record<string, unknown>) => unknown;
+  marker: (coords: [number, number], options: Record<string, unknown>) => LeafletLayer;
+}
+
 declare global {
   interface Window {
-    L?: any;
+    L?: LeafletApi;
   }
 }
 
 export const useStoreLeafletMap = (isOpen: boolean, settings: WebStoreSettings) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<any>(null);
+  const mapInstanceRef = useRef<LeafletMapInstance | null>(null);
   const [isLeafletLoaded, setIsLeafletLoaded] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
-  const { lat, lng } = parseStoreCoordinates(settings.mapsUrl);
+  const coords = resolveStoreCoordinates(settings);
+  const lat = coords?.lat ?? null;
+  const lng = coords?.lng ?? null;
+
+  const addressQuery = [settings.storeAddress, settings.city, settings.country]
+    .filter(Boolean)
+    .join(', ');
 
   const googleMapsUrl =
-    settings.mapsUrl || `https://maps.google.com/?q=${lat},${lng}`;
+    settings.mapsUrl ||
+    (lat !== null && lng !== null
+      ? `https://maps.google.com/?q=${lat},${lng}`
+      : addressQuery
+      ? `https://maps.google.com/?q=${encodeURIComponent(addressQuery)}`
+      : '');
 
-  // 1. Cargar estilos y script de Leaflet bajo demanda al abrir
+  // 1. Cargar estilos y script de Leaflet bajo demanda al abrir (solo si tenemos coordenadas)
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || lat === null || lng === null) return;
 
     if (window.L) {
       setIsLeafletLoaded(true);
@@ -50,11 +78,19 @@ export const useStoreLeafletMap = (isOpen: boolean, settings: WebStoreSettings) 
     } else {
       setIsLeafletLoaded(true);
     }
-  }, [isOpen]);
+  }, [isOpen, lat, lng]);
 
   // 2. Inicializar y configurar el mapa interactivo
   useEffect(() => {
-    if (!isOpen || !isLeafletLoaded || !mapContainerRef.current) return;
+    if (
+      !isOpen ||
+      !isLeafletLoaded ||
+      !mapContainerRef.current ||
+      lat === null ||
+      lng === null
+    ) {
+      return;
+    }
 
     const L = window.L;
     if (!L) return;
@@ -73,11 +109,11 @@ export const useStoreLeafletMap = (isOpen: boolean, settings: WebStoreSettings) 
       });
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         maxZoom: 19,
       }).addTo(map);
 
-      // Pin boutique personalizado con la paleta oficial de Maribel
       const customPin = L.divIcon({
         className: 'maribel-pin-marker',
         html: `
@@ -89,9 +125,11 @@ export const useStoreLeafletMap = (isOpen: boolean, settings: WebStoreSettings) 
               </svg>
             </div>
             <div style="width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #5a061a; margin-top: -1px;"></div>
-            <div style="background: white; border: 1px solid #e7e5e4; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; color: #5a061a; white-space: nowrap; margin-top: 4px;">
-              ${settings.tradeName}
-            </div>
+            ${
+              settings.tradeName
+                ? `<div style="background: white; border: 1px solid #e7e5e4; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 700; color: #5a061a; white-space: nowrap; margin-top: 4px;">${settings.tradeName}</div>`
+                : ''
+            }
           </div>
         `,
         iconSize: [44, 66],
@@ -104,8 +142,8 @@ export const useStoreLeafletMap = (isOpen: boolean, settings: WebStoreSettings) 
         .bindPopup(
           `
           <div style="font-family: serif; font-weight: bold; color: #5a061a; font-size: 14px;">${settings.tradeName}</div>
-          <div style="font-size: 11px; color: #57534e; margin-top: 2px;">${settings.storeAddress} · ${settings.city}</div>
-          <div style="font-size: 10.5px; color: #15803d; font-weight: 600; margin-top: 4px;">🕒 ${settings.openingHours}</div>
+          <div style="font-size: 11px; color: #57534e; margin-top: 2px;">${[settings.storeAddress, settings.city].filter(Boolean).join(' · ')}</div>
+          ${settings.openingHours ? `<div style="font-size: 10.5px; color: #15803d; font-weight: 600; margin-top: 4px;">🕒 ${settings.openingHours}</div>` : ''}
         `
         )
         .openPopup();
@@ -132,6 +170,7 @@ export const useStoreLeafletMap = (isOpen: boolean, settings: WebStoreSettings) 
     mapContainerRef,
     lat,
     lng,
+    addressQuery,
     loadError,
     googleMapsUrl,
   };

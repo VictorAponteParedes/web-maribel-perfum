@@ -1,4 +1,4 @@
-import { WebStoreSettings } from "@/features/web-settings";
+import { WebStoreSettings } from '@/features/web-settings';
 
 export interface StoreLocationModalProps {
   isOpen: boolean;
@@ -11,22 +11,32 @@ export interface StoreCoordinates {
   lng: number;
 }
 
-export const DEFAULT_STORE_COORDINATES: StoreCoordinates = {
-  lat: -22.54823,
-  lng: -55.73359,
-};
+export const resolveStoreCoordinates = (
+  settings: WebStoreSettings
+): StoreCoordinates | null => {
+  if (
+    typeof settings.storeLatitude === 'number' &&
+    !Number.isNaN(settings.storeLatitude) &&
+    typeof settings.storeLongitude === 'number' &&
+    !Number.isNaN(settings.storeLongitude)
+  ) {
+    return {
+      lat: settings.storeLatitude,
+      lng: settings.storeLongitude,
+    };
+  }
 
-export const parseStoreCoordinates = (mapsUrl?: string): StoreCoordinates => {
-  if (mapsUrl) {
-    const match = mapsUrl.match(/[-+]?\d*\.\d+,\s*[-+]?\d*\.\d+/);
+  if (settings.mapsUrl) {
+    const match = settings.mapsUrl.match(/[-+]?\d*\.\d+,\s*[-+]?\d*\.\d+/);
     if (match) {
-      const [latStr, lngStr] = match[0].split(",");
+      const [latStr, lngStr] = match[0].split(',');
       const lat = parseFloat(latStr.trim());
       const lng = parseFloat(lngStr.trim());
-      if (!isNaN(lat) && !isNaN(lng)) {
+      if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
         return { lat, lng };
       }
     }
   }
-  return DEFAULT_STORE_COORDINATES;
+
+  return null;
 };

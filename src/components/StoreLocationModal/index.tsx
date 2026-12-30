@@ -11,7 +11,7 @@ export const StoreLocationModal: React.FC<StoreLocationModalProps> = ({
   onClose,
   settings,
 }) => {
-  const { mapContainerRef, lat, lng, loadError, googleMapsUrl } =
+  const { mapContainerRef, lat, lng, addressQuery, loadError, googleMapsUrl } =
     useStoreLeafletMap(isOpen, settings);
 
   return (
@@ -43,6 +43,7 @@ export const StoreLocationModal: React.FC<StoreLocationModalProps> = ({
               loadError={loadError}
               lat={lat}
               lng={lng}
+              addressQuery={addressQuery}
               googleMapsUrl={googleMapsUrl}
             />
 

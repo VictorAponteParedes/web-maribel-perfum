@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ShoppingCart, Sparkles, MessageCircle } from 'lucide-react';
+import { ShoppingCart, Sparkles } from 'lucide-react';
 import { useCartStore } from '@/features/cart/store/useCartStore';
 import { useWebSettingsStore } from '@/features/web-settings';
 import { useCategoriesStore } from '@/features/categories/store/useCategoriesStore';
@@ -35,7 +35,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   const settings = useWebSettingsStore((state) => state.settings);
   const fetchWebSettings = useWebSettingsStore((state) => state.fetchWebSettings);
-  const getCleanWhatsAppNumber = useWebSettingsStore((state) => state.getCleanWhatsAppNumber);
 
   const categories = useCategoriesStore((state) => state.categories);
   const fetchCategories = useCategoriesStore((state) => state.fetchCategories);
@@ -59,16 +58,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   const isCombosActive = location.pathname === WebRoutes.COMBOS;
   const isCatalogActive = location.pathname === WebRoutes.CATALOG;
-
-  const handleWhatsappAdvisor = () => {
-    const phone = getCleanWhatsAppNumber();
-    if (!phone) return;
-    const storeName = settings.tradeName || 'la tienda';
-    const msg = encodeURIComponent(
-      `Hola ${storeName}, me gustaría recibir asesoría personalizada sobre fragancias y regalos`
-    );
-    window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
-  };
 
   const handleLogoClick = () => {
     navigate(WebRoutes.HOME);
@@ -142,30 +131,18 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Desktop Category Filter */}
-        <div className="hidden md:flex items-center justify-center flex-1 min-w-0">
-          <CategoryDropdown
-            categories={categories}
-            activeCategory={resolvedActiveCategory}
-            onSelectCategory={handleCategoryNav}
-            totalProductsCount={resolvedProductsCount}
-            compact
-          />
-        </div>
-
-        {/* Right Actions */}
+        {/* Right Actions: Category Filter (Desktop) + Cart */}
         <div className="flex items-center gap-3 shrink-0">
-          {/* Asesoría VIP WhatsApp Button */}
-          {getCleanWhatsAppNumber() && (
-            <button
-              type="button"
-              onClick={handleWhatsappAdvisor}
-              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#25D366]/40 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-100/70 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
-            >
-              <MessageCircle className="w-4 h-4 text-[#25D366] fill-[#25D366] shrink-0" />
-              <span>Asesoría WhatsApp</span>
-            </button>
-          )}
+          {/* Desktop Category Filter */}
+          <div className="hidden md:flex items-center">
+            <CategoryDropdown
+              categories={categories}
+              activeCategory={resolvedActiveCategory}
+              onSelectCategory={handleCategoryNav}
+              totalProductsCount={resolvedProductsCount}
+              compact
+            />
+          </div>
 
           {/* Cart Button */}
           <button

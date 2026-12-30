@@ -11,6 +11,8 @@ import { useHomeData } from '@/features/home/hooks/useHomeData';
 import { Sparkles, SlidersHorizontal, ArrowRight } from 'lucide-react';
 import { WebRoutes, getSectionRoute } from '@/navigation/routes';
 
+const HOME_INDIVIDUAL_PRODUCTS_LIMIT = 15;
+
 export const HomeScreen: React.FC = () => {
   const navigate = useNavigate();
   const combosRef = useRef<HTMLDivElement>(null);
@@ -24,6 +26,17 @@ export const HomeScreen: React.FC = () => {
     isLoadingProducts,
     activeCategory,
   } = useHomeData();
+
+  const visibleProducts = products.slice(0, HOME_INDIVIDUAL_PRODUCTS_LIMIT);
+  const remainingProductsCount = Math.max(
+    0,
+    products.length - HOME_INDIVIDUAL_PRODUCTS_LIMIT
+  );
+
+  const handleViewAllCatalog = () => {
+    navigate(WebRoutes.CATALOG);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const sections = useSectionsStore((state) => state.sections);
   const homeSections = sections.filter(
@@ -84,7 +97,7 @@ export const HomeScreen: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => navigate(WebRoutes.CATALOG)}
+                onClick={handleViewAllCatalog}
                 className="inline-flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-[#5a061a] border border-rose-200/80 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition-all cursor-pointer"
               >
                 <span>Ver todas las colecciones</span>
@@ -98,14 +111,39 @@ export const HomeScreen: React.FC = () => {
             </div>
           </div>
 
-          {/* Products Grid */}
+          {/* Products Grid (máximo 15 productos en portada + tarjeta "Ver todos") */}
           {isLoadingProducts ? (
             <CatalogSkeleton count={4} />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-6">
-              {products.map((product) => (
+              {visibleProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
+
+              {remainingProductsCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleViewAllCatalog}
+                  className="group bg-gradient-to-br from-rose-50/90 via-white to-amber-50/70 rounded-2xl border-2 border-dashed border-rose-200/90 hover:border-[#5a061a] hover:shadow-xl transition-all duration-300 flex flex-col items-center justify-center p-6 text-center min-h-[280px] cursor-pointer"
+                >
+                  <div className="w-14 h-14 rounded-full bg-[#5a061a] text-white flex items-center justify-center shadow-md shadow-[#5a061a]/25 group-hover:scale-110 transition-transform mb-4">
+                    <ArrowRight className="w-6 h-6 stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                  <span className="font-serif text-lg sm:text-xl font-bold text-[#5a061a] leading-snug">
+                    Ver todos
+                  </span>
+                  <span className="text-xs text-stone-500 mt-1.5 font-medium">
+                    +{remainingProductsCount}{' '}
+                    {remainingProductsCount === 1
+                      ? 'producto más en el catálogo'
+                      : 'productos más en el catálogo'}
+                  </span>
+                  <span className="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#5a061a]/10 text-[#5a061a] text-xs font-bold group-hover:bg-[#5a061a] group-hover:text-white transition-colors">
+                    <span>Explorar catálogo</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+              )}
             </div>
           )}
 

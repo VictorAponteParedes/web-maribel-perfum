@@ -4,7 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface ProductDetailGalleryProps {
   images: string[];
   name: string;
-  volumeMl: number;
+  size?: string;
+  volumeMl?: number;
   badge?: string;
   activeImageIndex: number;
   onSelectImage: (index: number) => void;
@@ -13,12 +14,14 @@ interface ProductDetailGalleryProps {
 export const ProductDetailGallery: React.FC<ProductDetailGalleryProps> = ({
   images,
   name,
+  size,
   volumeMl,
   badge,
   activeImageIndex,
   onSelectImage,
 }) => {
   const currentImageUrl = images[activeImageIndex] || images[0] || '/placeholder-perfume.png';
+  const sizeLabel = size?.trim() || (volumeMl ? `${volumeMl} ml` : '');
 
   return (
     <div className="flex flex-col gap-4">
@@ -43,9 +46,11 @@ export const ProductDetailGallery: React.FC<ProductDetailGalleryProps> = ({
           </span>
         )}
 
-        <span className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-xs text-stone-800 text-xs font-bold px-3 py-1 rounded-lg shadow-sm border border-stone-200">
-          {volumeMl} ml / Vaporisateur
-        </span>
+        {sizeLabel && (
+          <span className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-xs text-stone-800 text-xs font-bold px-3 py-1 rounded-lg shadow-sm border border-stone-200">
+            {sizeLabel}
+          </span>
+        )}
       </div>
 
       {/* Miniaturas de Fotos */}

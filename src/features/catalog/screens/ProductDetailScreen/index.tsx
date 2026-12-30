@@ -24,10 +24,9 @@ export const ProductDetailScreen: React.FC = () => {
   const cartQty = useCartStore(
     (state) => state.items.find((i) => i.id === id)?.quantity ?? 0
   );
+  const settings = useWebSettingsStore((state) => state.settings);
   const getCleanWhatsAppNumber = useWebSettingsStore((state) => state.getCleanWhatsAppNumber);
-  const showStockInWeb = useWebSettingsStore(
-    (state) => state.settings.showStockInWeb ?? true
-  );
+  const showStockInWeb = settings.showStockInWeb;
 
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -82,6 +81,9 @@ export const ProductDetailScreen: React.FC = () => {
 
   const remainingStock = Math.max(0, product.stock - cartQty);
 
+  const sizeLabel =
+    product.size || (product.volumeMl ? `${product.volumeMl}ml` : '');
+
   const handleAddToCart = () => {
     if (remainingStock <= 0) return;
     const qtyToAdd = Math.min(quantity, remainingStock);
@@ -91,7 +93,7 @@ export const ProductDetailScreen: React.FC = () => {
         barcode: product.barcode,
         type: 'product',
         title: product.name,
-        subtitle: `${product.brand} · ${product.volumeMl}ml`,
+        subtitle: [product.brand, sizeLabel].filter(Boolean).join(' · '),
         price: product.price,
         originalPrice: product.originalPrice,
         imageUrl: product.imageUrl,
@@ -107,9 +109,13 @@ export const ProductDetailScreen: React.FC = () => {
   };
 
   const whatsappClean = getCleanWhatsAppNumber();
-  const whatsappUrl = `https://wa.me/${whatsappClean}?text=${encodeURIComponent(
-    `¡Hola Maribel Perfumería! Me interesa este perfume: *${product.name}* (${product.brand} - ${product.volumeMl}ml) por ${formatCurrency(product.price)}. ¿Tienen disponibilidad para envío?\n\nLink: ${window.location.href}`
-  )}`;
+  const productMeta = [product.brand, sizeLabel].filter(Boolean).join(' - ');
+  const greeting = settings.tradeName ? `¡Hola ${settings.tradeName}!` : '¡Hola!';
+  const whatsappUrl = whatsappClean
+    ? `https://wa.me/${whatsappClean}?text=${encodeURIComponent(
+        `${greeting} Me interesa este perfume: *${product.name}*${productMeta ? ` (${productMeta})` : ''} por ${formatCurrency(product.price)}. ¿Tienen disponibilidad para envío?\n\nLink: ${window.location.href}`
+      )}`
+    : '';
 
   return (
     <div className="min-h-screen bg-[#faf8f5] flex flex-col">
@@ -124,6 +130,7 @@ export const ProductDetailScreen: React.FC = () => {
             <ProductDetailGallery
               images={images}
               name={product.name}
+              size={product.size}
               volumeMl={product.volumeMl}
               badge={product.badge}
               activeImageIndex={activeImageIndex}

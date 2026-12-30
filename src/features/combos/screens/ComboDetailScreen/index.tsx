@@ -20,6 +20,7 @@ import {
 export const ComboDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const addItem = useCartStore((state) => state.addItem);
+  const settings = useWebSettingsStore((state) => state.settings);
   const getCleanWhatsAppNumber = useWebSettingsStore((state) => state.getCleanWhatsAppNumber);
 
   const [combo, setCombo] = useState<Combo | null>(null);
@@ -88,9 +89,12 @@ export const ComboDetailScreen: React.FC = () => {
   };
 
   const whatsappClean = getCleanWhatsAppNumber();
-  const whatsappUrl = `https://wa.me/${whatsappClean}?text=${encodeURIComponent(
-    `¡Hola Maribel Perfumería! Quiero pedir este combo: *${combo.title}* (${combo.fragranceCountLabel}) por ${formatCurrency(combo.price)}. ¿Está disponible para entrega inmediata?\n\nLink: ${window.location.href}`
-  )}`;
+  const greeting = settings.tradeName ? `¡Hola ${settings.tradeName}!` : '¡Hola!';
+  const whatsappUrl = whatsappClean
+    ? `https://wa.me/${whatsappClean}?text=${encodeURIComponent(
+        `${greeting} Quiero pedir este combo: *${combo.title}*${combo.fragranceCountLabel ? ` (${combo.fragranceCountLabel})` : ''} por ${formatCurrency(combo.price)}. ¿Está disponible para entrega inmediata?\n\nLink: ${window.location.href}`
+      )}`
+    : '';
 
   return (
     <div className="min-h-screen bg-[#faf8f5] flex flex-col">

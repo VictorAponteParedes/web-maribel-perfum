@@ -8,16 +8,16 @@ export const mapBackendComboToCombo = (raw: BackendCombo): Combo => {
   const savingsAmount = Number(raw.savingsAmount || 0);
 
   const items: ComboItemDetail[] = (raw.items || []).map((item) => {
-    let brandName = 'Maribel Perfum';
+    let brandName = '';
     if (typeof item.product?.brand === 'object' && item.product?.brand !== null) {
-      brandName = item.product.brand.name;
+      brandName = item.product.brand.name?.trim() || '';
     } else if (typeof item.product?.brand === 'string') {
-      brandName = item.product.brand;
+      brandName = item.product.brand.trim();
     }
 
     return {
       productId: item.productId,
-      productName: item.product?.name || 'Fragancia Exclusiva',
+      productName: item.product?.name?.trim() || '',
       brand: brandName,
       quantity: Number(item.quantity || 1),
       originalPrice: Number(item.unitPrice || 0),
@@ -31,38 +31,44 @@ export const mapBackendComboToCombo = (raw: BackendCombo): Combo => {
       ? Math.round((savingsAmount / originalPrice) * 100)
       : 0;
 
-  let discountBadge = 'PROMO';
+  let discountBadge = '';
   if (savingsAmount > 0) {
     discountBadge = `Ahorrás Gs. ${savingsAmount.toLocaleString('es-PY')}`;
   } else if (discountPercent > 0) {
     discountBadge = `-${discountPercent}% OFF`;
   }
 
-  let fragranceCountLabel = 'Combo exclusivo';
+  let fragranceCountLabel = '';
   if (totalFragrances === 1) {
     fragranceCountLabel = '1 Fragancia';
   } else if (totalFragrances > 1) {
     fragranceCountLabel = `${totalFragrances} Fragancias`;
   }
 
-  const resolvedImage =
-    raw.image?.url ||
-    raw.imageUrl ||
-    'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=600&q=80';
-
   const rawImages = (raw as { images?: string[] }).images;
-  const images = Array.isArray(rawImages) && rawImages.length > 0
-    ? rawImages.filter((img) => Boolean(img?.trim()))
-    : [resolvedImage];
+  const filteredImages =
+    Array.isArray(rawImages) && rawImages.length > 0
+      ? rawImages.filter((img) => Boolean(img?.trim()))
+      : [];
+
+  const resolvedImage =
+    filteredImages[0] || raw.image?.url || raw.imageUrl || '';
+
+  const images =
+    filteredImages.length > 0
+      ? filteredImages
+      : resolvedImage
+      ? [resolvedImage]
+      : [];
 
   return {
     id: raw.id,
     title: raw.title,
-    kicker: raw.kicker || '★ EDICIÓN ESPECIAL',
+    kicker: raw.kicker?.trim() || '',
     discountBadge,
     savingsAmount,
     fragranceCountLabel,
-    description: raw.description || 'Set prediseñado con fragancias de alta fijación.',
+    description: raw.description?.trim() || '',
     originalPrice,
     price,
     imageUrl: resolvedImage,

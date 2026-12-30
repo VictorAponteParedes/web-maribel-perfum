@@ -22,19 +22,21 @@ export const ProductDetailInfo: React.FC<ProductDetailInfoProps> = ({
 }) => {
   const displayBrand =
     typeof brand === 'object' && brand !== null
-      ? (brand as { name?: string }).name || 'Maribel Perfum'
-      : String(brand || 'Maribel Perfum');
+      ? (brand as { name?: string }).name?.trim() || ''
+      : String(brand || '').trim();
 
   const displayCategory =
     typeof category === 'object' && category !== null
-      ? (category as { name?: string }).name || 'Alta Fragancia'
-      : String(category || 'Alta Fragancia');
+      ? (category as { name?: string }).name?.trim() || ''
+      : String(category || '').trim();
 
   return (
     <>
-      <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#9b7036] mb-1">
-        {displayBrand}
-      </span>
+      {displayBrand && (
+        <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#9b7036] mb-1">
+          {displayBrand}
+        </span>
+      )}
 
       <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-900 leading-tight tracking-tight">
         {name}
@@ -42,9 +44,11 @@ export const ProductDetailInfo: React.FC<ProductDetailInfoProps> = ({
 
       {/* Categoría & Disponibilidad */}
       <div className="flex flex-wrap items-center gap-3 mt-3">
-        <span className="inline-block px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-medium">
-          {displayCategory}
-        </span>
+        {displayCategory && (
+          <span className="inline-block px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-medium">
+            {displayCategory}
+          </span>
+        )}
         {stock !== undefined && stock <= 0 ? (
           <span className="inline-flex items-center gap-1.5 text-xs text-rose-700 font-semibold">
             <span className="w-2 h-2 rounded-full bg-rose-500" />
@@ -73,7 +77,7 @@ export const ProductDetailInfo: React.FC<ProductDetailInfoProps> = ({
           )}
         </div>
         <p className="text-xs text-stone-500 mt-1">
-          Efectivo o Transferencia al recibir · Opciones en cuotas disponibles
+          Transferencia bancaria (SIPAP) · Coordinación directa por WhatsApp
         </p>
       </div>
     </>

@@ -4,7 +4,8 @@ export interface Product {
   name: string;
   brand: string;
   category: string;
-  volumeMl: number;
+  size?: string;
+  volumeMl?: number;
   price: number;
   originalPrice?: number;
   imageUrl: string;

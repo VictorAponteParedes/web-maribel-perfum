@@ -22,14 +22,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     (state) => state.items.find((i) => i.id === product.id)?.quantity ?? 0
   );
   const showStockInWeb = useWebSettingsStore(
-    (state) => state.settings.showStockInWeb ?? true
+    (state) => state.settings.showStockInWeb
   );
   const lowStockThreshold = useWebSettingsStore(
-    (state) => state.settings.lowStockThreshold ?? 5
+    (state) => state.settings.lowStockThreshold
   );
 
   const isOutOfStock = product.stock <= 0;
   const isMaxInCart = product.stock > 0 && cartQty >= product.stock;
+  const sizeLabel =
+    product.size || (product.volumeMl ? `${product.volumeMl}ml` : '');
 
   const images = (product.images && product.images.length > 0)
     ? product.images
@@ -50,7 +52,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       barcode: product.barcode,
       type: 'product',
       title: product.name,
-      subtitle: `${product.brand} · ${product.volumeMl}ml`,
+      subtitle: [product.brand, sizeLabel].filter(Boolean).join(' · '),
       price: product.price,
       originalPrice: product.originalPrice,
       imageUrl: product.imageUrl,
@@ -85,9 +87,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           aspectRatioClass="aspect-[4/5]"
           onImageClick={handleNavigateDetail}
         />
-        <span className="absolute bottom-2.5 right-2.5 z-10 bg-white/95 backdrop-blur-xs text-stone-700 text-[10.5px] sm:text-xs font-semibold px-2 py-0.5 rounded shadow-xs pointer-events-none">
-          {product.volumeMl}ml
-        </span>
+        {sizeLabel && (
+          <span className="absolute bottom-2.5 right-2.5 z-10 bg-white/95 backdrop-blur-xs text-stone-700 text-[10.5px] sm:text-xs font-semibold px-2 py-0.5 rounded shadow-xs pointer-events-none">
+            {sizeLabel}
+          </span>
+        )}
       </div>
 
       <div className="p-4 flex flex-col flex-1">
@@ -100,14 +104,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
                 isOutOfStock
                   ? 'bg-rose-50 text-rose-700 border-rose-200'
-                  : product.stock <= lowStockThreshold
+                  : lowStockThreshold > 0 && product.stock <= lowStockThreshold
                   ? 'bg-amber-50 text-amber-800 border-amber-200'
                   : 'bg-emerald-50 text-emerald-700 border-emerald-200'
               }`}
             >
               {isOutOfStock
                 ? 'Agotado'
-                : product.stock <= lowStockThreshold
+                : lowStockThreshold > 0 && product.stock <= lowStockThreshold
                 ? `¡Últimas ${product.stock} uds!`
                 : `Stock: ${product.stock} uds`}
             </span>

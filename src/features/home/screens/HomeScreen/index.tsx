@@ -30,6 +30,8 @@ export const HomeScreen: React.FC = () => {
     (s) => s.isActive && s.showInHome && s.products.length > 0
   );
 
+  const showCombosBlock = isLoadingCombos || combos.length > 0;
+
   // Orden unificado en portada: Combos = 1, Individuales = 2, secciones dinámicas según su displayOrder
   const orderedHomeBlocks: Array<{
     key: string;
@@ -37,36 +39,44 @@ export const HomeScreen: React.FC = () => {
     priority: number;
     node: React.ReactNode;
   }> = [
-    {
-      key: 'builtin-combos',
-      order: 1,
-      priority: 0,
-      node: (
-        <div ref={combosRef}>
-          <CombosSection
-            combos={combos}
-            isLoading={isLoadingCombos}
-            onViewAllCombos={() => navigate(WebRoutes.COMBOS)}
-          />
-        </div>
-      ),
-    },
+    ...(showCombosBlock
+      ? [
+          {
+            key: 'builtin-combos',
+            order: 1,
+            priority: 0,
+            node: (
+              <div ref={combosRef}>
+                <CombosSection
+                  combos={combos}
+                  isLoading={isLoadingCombos}
+                  onViewAllCombos={() => navigate(WebRoutes.COMBOS)}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
     {
       key: 'builtin-individual',
       order: 2,
       priority: 0,
       node: (
-        <section className="mt-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-3 border-b border-stone-200/80 gap-3">
+        <section>
+          <div className="relative flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-stone-200/80 gap-4">
+            <span
+              aria-hidden="true"
+              className="absolute bottom-[-1px] left-0 w-14 h-[2px] bg-[#5a061a] rounded-full"
+            />
             <div>
-              <span className="text-[#9b7036] text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase flex items-center gap-1.5">
+              <span className="text-[#9b7036] text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 Catálogo de Fragancias Importadas
               </span>
-              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900 mt-1.5 tracking-tight">
                 Colecciones Individuales
-              </h3>
-              <p className="text-stone-500 text-xs sm:text-sm mt-1">
+              </h2>
+              <p className="text-stone-500 text-xs sm:text-sm mt-1.5">
                 Fragancias de alta fijación listas para entrega inmediata
               </p>
             </div>
@@ -137,7 +147,7 @@ export const HomeScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50/50 flex flex-col pb-20 md:pb-0">
+    <div className="min-h-screen bg-[#fdfcfb] flex flex-col pb-20 md:pb-0">
       {/* Full Width Sticky Header */}
       <Header
         activeCategory={activeCategory}
@@ -147,21 +157,47 @@ export const HomeScreen: React.FC = () => {
       />
 
       {/* Main Content Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+      <main className="flex-1 w-full">
         {/* Hero Campaign Banner (solo si existen campañas activas en BD) */}
         {campaign && (
-          <HeroCampaignBanner
-            campaign={campaign}
-            campaigns={campaigns}
-            onExploreClick={handleScrollToCombos}
-            onNavigateToCombos={() => navigate(WebRoutes.COMBOS)}
-          />
+          <div className="w-full bg-[#fdfcfb] border-b border-stone-200/70">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+              <HeroCampaignBanner
+                campaign={campaign}
+                campaigns={campaigns}
+                onExploreClick={handleScrollToCombos}
+                onNavigateToCombos={() => navigate(WebRoutes.COMBOS)}
+              />
+            </div>
+          </div>
         )}
 
-        {/* Secciones de la Portada ordenadas (Combos, Individuales y Secciones Dinámicas) */}
-        {orderedHomeBlocks.map((block) => (
-          <React.Fragment key={block.key}>{block.node}</React.Fragment>
-        ))}
+        {/* Secciones de la Portada en bandas alternadas para separación clara al hacer scroll */}
+        {orderedHomeBlocks.map((block, index) => {
+          const isTintedBand = index % 2 === 1;
+          const isFirstWithoutHero = index === 0 && !campaign;
+
+          return (
+            <div
+              key={block.key}
+              className={`w-full transition-colors ${
+                isTintedBand
+                  ? 'bg-[#f5f0ea]/75 border-y border-stone-200/85'
+                  : 'bg-[#fdfcfb]'
+              }`}
+            >
+              <div
+                className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${
+                  isFirstWithoutHero
+                    ? 'pt-8 sm:pt-12 pb-12 sm:pb-16'
+                    : 'py-12 sm:py-16'
+                }`}
+              >
+                {block.node}
+              </div>
+            </div>
+          );
+        })}
       </main>
 
       {/* Footer */}

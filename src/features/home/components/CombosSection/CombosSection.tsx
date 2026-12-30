@@ -21,7 +21,7 @@ export const CombosSection: React.FC<CombosSectionProps> = ({
   }
 
   return (
-    <section className="mt-10 mb-12">
+    <section>
       <CombosSectionHeader onViewAllCombos={onViewAllCombos} />
 
       {isLoading ? (

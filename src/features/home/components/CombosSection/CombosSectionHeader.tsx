@@ -9,16 +9,20 @@ export const CombosSectionHeader: React.FC<CombosSectionHeaderProps> = ({
   onViewAllCombos,
 }) => {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-3 border-b border-stone-200/80 gap-3">
+    <div className="relative flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-stone-200/80 gap-4">
+      <span
+        aria-hidden="true"
+        className="absolute bottom-[-1px] left-0 w-14 h-[2px] bg-[#5a061a] rounded-full"
+      />
       <div>
-        <span className="text-[#9b7036] text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase flex items-center gap-1.5">
+        <span className="text-[#9b7036] text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5" />
           Packs listos para regalar
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
+        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900 mt-1.5 tracking-tight">
           Combos & Sets de Regalo
         </h2>
-        <p className="text-stone-500 text-xs sm:text-sm mt-1">
+        <p className="text-stone-500 text-xs sm:text-sm mt-1.5">
           Ahorro garantizado y presentación de alta perfumería con caja de lujo
         </p>
       </div>

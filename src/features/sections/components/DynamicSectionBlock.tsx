@@ -19,23 +19,27 @@ export const DynamicSectionBlock: React.FC<DynamicSectionBlockProps> = ({
   const previewProducts = section.products.slice(0, 4);
 
   return (
-    <section className="mt-12">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-3 border-b border-stone-200/80 gap-3">
+    <section>
+      <div className="relative flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-stone-200/80 gap-4">
+        <span
+          aria-hidden="true"
+          className="absolute bottom-[-1px] left-0 w-14 h-[2px] bg-[#5a061a] rounded-full"
+        />
         <div>
           {section.kicker && (
-            <span className="text-[#9b7036] text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase flex items-center gap-1.5">
+            <span className="text-[#9b7036] text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase flex items-center gap-1.5">
               {IconComponent && <IconComponent className="w-3.5 h-3.5" />}
               {section.kicker}
             </span>
           )}
-          <h3 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight flex items-center gap-2">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900 mt-1.5 tracking-tight flex items-center gap-2.5">
             {!section.kicker && IconComponent && (
-              <IconComponent className="w-6 h-6 text-[#9b7036]" />
+              <IconComponent className="w-7 h-7 text-[#9b7036]" />
             )}
             <span>{section.title}</span>
-          </h3>
+          </h2>
           {section.subtitle && (
-            <p className="text-stone-500 text-xs sm:text-sm mt-1">
+            <p className="text-stone-500 text-xs sm:text-sm mt-1.5">
               {section.subtitle}
             </p>
           )}

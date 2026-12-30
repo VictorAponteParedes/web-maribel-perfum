@@ -7,28 +7,25 @@ export interface WebSettingsResponse {
 }
 
 export const DEFAULT_WEB_SETTINGS: WebStoreSettings = {
-  tradeName: 'Maribel Tienda de Regalos',
-  storeBio:
-    'Perfumería fina, fragancias exclusivas y detalles especiales con atención cálida en Pedro Juan Caballero y envíos a todo Paraguay.',
-  whatsappNumber: '0986 314 630',
-  businessPhone: '0986 314 630',
-  storeAddress: 'Avda. Dr. Francia e/ Tte. Herrero',
-  city: 'Pedro Juan Caballero',
-  country: 'Paraguay',
-  mapsUrl: 'https://maps.google.com/?q=Pedro+Juan+Caballero',
-  openingHours: 'Lunes a Sábados: 07:30 a 19:30 hs',
-  instagramUrl: 'https://instagram.com/maribel_tiendaderegalos',
+  tradeName: '',
+  storeBio: '',
+  whatsappNumber: '',
+  businessPhone: '',
+  storeAddress: '',
+  city: '',
+  country: '',
+  mapsUrl: '',
+  openingHours: '',
+  instagramUrl: '',
   facebookUrl: '',
   tiktokUrl: '',
-  logoUrl: '/logo-maribel.png',
-  footerCopyright:
-    '© 2026 Maribel Tienda de Regalos. Todos los derechos reservados.',
-  announcementText:
-    'Envíos a todo el país · Caja de lujo de obsequio con tarjeta dedicatoria en compras desde Gs. 250.000',
-  announcementActive: true,
-  freeShippingThreshold: 250000,
+  logoUrl: '',
+  footerCopyright: '',
+  announcementText: '',
+  announcementActive: false,
+  freeShippingThreshold: 0,
   showStockInWeb: true,
-  lowStockThreshold: 5,
+  lowStockThreshold: 0,
   blockOutOfStockOrders: true,
   bankDetails: [],
   deliveryRates: [],
@@ -37,52 +34,50 @@ export const DEFAULT_WEB_SETTINGS: WebStoreSettings = {
 export const webSettingsService = {
   fetchWebSettings: async (): Promise<WebSettingsResponse> => {
     const response = await httpClient.get('/web-settings');
-    const raw = response.data?.data || response.data || {};
+    const raw = response.data?.data ?? response.data ?? {};
 
-    const rawSettings = raw.settings || raw || {};
+    const rawSettings = raw.settings ?? raw ?? {};
     const settings: WebStoreSettings = {
-      tradeName: rawSettings.tradeName || DEFAULT_WEB_SETTINGS.tradeName,
-      storeBio: rawSettings.storeBio || DEFAULT_WEB_SETTINGS.storeBio,
-      whatsappNumber:
-        rawSettings.whatsappNumber || DEFAULT_WEB_SETTINGS.whatsappNumber,
-      businessPhone:
-        rawSettings.businessPhone || DEFAULT_WEB_SETTINGS.businessPhone,
-      storeAddress:
-        rawSettings.storeAddress || DEFAULT_WEB_SETTINGS.storeAddress,
-      city: rawSettings.city || DEFAULT_WEB_SETTINGS.city,
-      country: rawSettings.country || DEFAULT_WEB_SETTINGS.country,
-      mapsUrl: rawSettings.mapsUrl || DEFAULT_WEB_SETTINGS.mapsUrl,
-      openingHours:
-        rawSettings.openingHours || DEFAULT_WEB_SETTINGS.openingHours,
-      instagramUrl:
-        rawSettings.instagramUrl || DEFAULT_WEB_SETTINGS.instagramUrl,
-      facebookUrl: rawSettings.facebookUrl || '',
-      tiktokUrl: rawSettings.tiktokUrl || '',
-      logoUrl: rawSettings.logoUrl || DEFAULT_WEB_SETTINGS.logoUrl,
-      footerCopyright:
-        rawSettings.footerCopyright || DEFAULT_WEB_SETTINGS.footerCopyright,
-      announcementText:
-        rawSettings.announcementText || DEFAULT_WEB_SETTINGS.announcementText,
-      announcementActive:
-        rawSettings.announcementActive !== undefined
-          ? rawSettings.announcementActive
-          : true,
-      freeShippingThreshold: Number(
-        rawSettings.freeShippingThreshold || DEFAULT_WEB_SETTINGS.freeShippingThreshold
-      ),
+      tradeName: rawSettings.tradeName ?? '',
+      storeBio: rawSettings.storeBio ?? '',
+      whatsappNumber: rawSettings.whatsappNumber ?? '',
+      businessPhone: rawSettings.businessPhone ?? '',
+      storeAddress: rawSettings.storeAddress ?? '',
+      city: rawSettings.city ?? '',
+      country: rawSettings.country ?? '',
+      mapsUrl: rawSettings.mapsUrl ?? '',
+      openingHours: rawSettings.openingHours ?? '',
+      instagramUrl: rawSettings.instagramUrl ?? '',
+      facebookUrl: rawSettings.facebookUrl ?? '',
+      tiktokUrl: rawSettings.tiktokUrl ?? '',
+      logoUrl: rawSettings.logoUrl ?? '',
+      footerCopyright: rawSettings.footerCopyright ?? '',
+      announcementText: rawSettings.announcementText ?? '',
+      announcementActive: Boolean(rawSettings.announcementActive ?? false),
+      freeShippingThreshold:
+        rawSettings.freeShippingThreshold !== undefined &&
+        rawSettings.freeShippingThreshold !== null
+          ? Number(rawSettings.freeShippingThreshold)
+          : 0,
       showStockInWeb:
         rawSettings.showStockInWeb !== undefined
           ? Boolean(rawSettings.showStockInWeb)
           : true,
-      lowStockThreshold: Number(
-        rawSettings.lowStockThreshold || DEFAULT_WEB_SETTINGS.lowStockThreshold
-      ),
+      lowStockThreshold:
+        rawSettings.lowStockThreshold !== undefined &&
+        rawSettings.lowStockThreshold !== null
+          ? Number(rawSettings.lowStockThreshold)
+          : 0,
       blockOutOfStockOrders:
         rawSettings.blockOutOfStockOrders !== undefined
           ? Boolean(rawSettings.blockOutOfStockOrders)
           : true,
-      bankDetails: rawSettings.bankDetails || [],
-      deliveryRates: rawSettings.deliveryRates || [],
+      bankDetails: Array.isArray(rawSettings.bankDetails)
+        ? rawSettings.bankDetails
+        : [],
+      deliveryRates: Array.isArray(rawSettings.deliveryRates)
+        ? rawSettings.deliveryRates
+        : [],
     };
 
     const activeCampaigns: WebCampaign[] = Array.isArray(raw.activeCampaigns)
